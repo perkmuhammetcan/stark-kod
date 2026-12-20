@@ -79,6 +79,51 @@ npx supabase migration new <ad>        # yeni migration
 npx supabase db push                   # uzak projeye uygulama — yalnızca onayla
 ```
 
+## Yönetici paneli (`/panel`)
+
+Analitik paneli Supabase Auth ile korunur (spec §13). **Kayıt ol seçeneği yoktur**: yöneticiler Supabase'den
+davet edilir ve `public.admin_users` tablosuna eklenir. Giriş yapıp tabloda olmayan kullanıcı "Yetkiniz yok" görür
+(API `403`).
+
+### İlk yöneticiyi ekleme (canlı Supabase projesi)
+
+1. Supabase Dashboard → **Authentication → Users → Invite user**: yöneticinin e-postasını girin. Gelen davet
+   e-postasından şifresini belirler. (Davet bağlantısı Authentication → URL Configuration'daki Site URL'ye döner;
+   bunu canlı alan adı olarak ayarlayın.)
+2. Önerilen: **Authentication → Sign In / Providers → "Allow new users to sign up"** kapalı olsun; böylece
+   yalnızca davet edilenler hesap açabilir.
+3. **SQL Editor**'de kullanıcıyı yönetici yapın:
+
+   ```sql
+   insert into public.admin_users (user_id)
+   select id from auth.users where email = 'yonetici@ornek.com'
+   on conflict do nothing;
+   ```
+
+4. `/panel/giris` adresinden giriş yapın. Yetki kaldırmak için:
+   `delete from public.admin_users where user_id = (select id from auth.users where email = 'yonetici@ornek.com');`
+   API yetki sonucunu en fazla 60 sn önbellekte tutar; değişiklik bu süre içinde etkinleşir.
+
+### Paneli yerelde çalıştırma (test verisiyle)
+
+```powershell
+npx supabase start                     # ilk seferde Docker imajları iner
+npx supabase db reset                  # migration + supabase/seed.sql (yalnızca yerel!)
+npx supabase status                    # API URL ve Publishable key
+```
+
+`apps/web/.env`: `SUPABASE_URL=http://127.0.0.1:54321` ve `SUPABASE_PUBLISHABLE_KEY=<status çıktısındaki publishable key>`.
+API'yi yerel veritabanı ve yerel Auth ile başlatın (ortam değişkenleri user-secrets'ı ezer):
+
+```powershell
+$env:DATABASE_URL = "Host=127.0.0.1;Port=54322;Database=postgres;Username=postgres;Password=postgres"
+$env:SUPABASE_JWT_ISSUER = "http://127.0.0.1:54321/auth/v1"
+dotnet run --project apps/api/src/StarkKod.Api
+```
+
+Seed'deki test hesapları ve şifresi `supabase/seed.sql` dosyasının başında yazılıdır
+(`admin@stark-kod.test` yönetici, `uye@stark-kod.test` yönetici değil → 403 ekranı).
+
 ## Fazlar
 
 Proje, [şartnamedeki](docs/PROJECT_SPEC.md#16-fazlar) fazlara göre ilerler. Durum:
@@ -86,6 +131,6 @@ Proje, [şartnamedeki](docs/PROJECT_SPEC.md#16-fazlar) fazlara göre ilerler. Du
 - [x] Faz 0 — Proje iskeleti
 - [x] Faz 1 — Tasarım sistemi, layout ve motion altyapısı
 - [x] Faz 2 — Kurumsal sayfalar ve Google Maps
-- [ ] Faz 3 — Supabase şeması, .NET API ve ziyaretçi izleme
-- [ ] Faz 4 — Yönetici girişi ve analitik paneli
+- [x] Faz 3 — Supabase şeması, .NET API ve ziyaretçi izleme
+- [x] Faz 4 — Yönetici girişi ve analitik paneli
 - [ ] Faz 5 — Vercel'e dağıtım ve yayın

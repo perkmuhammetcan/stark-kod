@@ -47,7 +47,11 @@ public sealed class PostgresFixture : IAsyncLifetime
     {
         await using var connection = new NpgsqlConnection(ConnectionString);
         await connection.OpenAsync();
-        await Exec(connection, "truncate public.analytics_events, public.analytics_sessions, public.analytics_daily_salts, public.contact_messages restart identity cascade;");
+        await Exec(connection, """
+            truncate public.analytics_events, public.analytics_sessions, public.analytics_daily_salts,
+                     public.contact_messages, public.admin_users restart identity cascade;
+            delete from auth.users;
+            """);
     }
 
     /// <summary>cron.job'daki bir işin komutunu çalıştırır (pg_cron'un yerine).</summary>

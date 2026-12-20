@@ -5,8 +5,6 @@ import type { PageSeo } from './core/seo/seo';
 import { KVKK, PRIVACY } from './features/public/content/legal';
 import { DEV_ROUTES } from './dev-routes';
 
-// Panel rotaları Faz 4'e kadar geçici sayfa bileşenini kullanır (spec §8 site haritası).
-const placeholder = () => import('./shared/ui/page-placeholder').then((m) => m.PagePlaceholder);
 const seo = (s: PageSeo) => ({ seo: s });
 
 export const routes: Routes = [
@@ -99,35 +97,10 @@ export const routes: Routes = [
     },
   },
   {
+    // Yönetici paneli (spec §13): tamamı lazy, noindex, analitik ve Lenis kapalı.
     path: 'panel',
     data: seo({ path: '/panel', description: 'Stark Kod yönetici paneli.', noindex: true }),
-    children: [
-      {
-        path: 'giris',
-        title: 'Yönetici Girişi | Stark Kod',
-        loadComponent: placeholder,
-        data: { heading: 'Yönetici Girişi' },
-      },
-      {
-        path: 'sayfalar',
-        title: 'Sayfalar | Panel',
-        loadComponent: placeholder,
-        data: { heading: 'Sayfa Analizi' },
-      },
-      {
-        path: 'tiklamalar',
-        title: 'Tıklamalar | Panel',
-        loadComponent: placeholder,
-        data: { heading: 'Tıklama Analizi' },
-      },
-      {
-        path: '',
-        pathMatch: 'full',
-        title: 'Genel Bakış | Panel',
-        loadComponent: placeholder,
-        data: { heading: 'Genel Bakış' },
-      },
-    ],
+    loadChildren: () => import('./features/admin/admin.routes').then((m) => m.ADMIN_ROUTES),
   },
   ...DEV_ROUTES,
   {

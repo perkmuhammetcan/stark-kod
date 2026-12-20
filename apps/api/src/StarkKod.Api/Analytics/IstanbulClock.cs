@@ -8,6 +8,10 @@ public static class IstanbulClock
     public static DateOnly Today(TimeProvider time) =>
         DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(time.GetUtcNow(), Zone).DateTime);
 
+    /// <summary>Verilen İstanbul gününün başlangıcı (00:00 yerel), UTC olarak.</summary>
+    public static DateTime StartOfDayUtc(DateOnly day) =>
+        TimeZoneInfo.ConvertTimeToUtc(day.ToDateTime(TimeOnly.MinValue, DateTimeKind.Unspecified), Zone);
+
     private static TimeZoneInfo Resolve()
     {
         try

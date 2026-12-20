@@ -169,12 +169,13 @@
   --input: var(--color-navy-400);
   --ring: var(--color-brand-600);
 
-  /* Grafik paleti (panel, Faz 4'te dataviz ile doğrulanacak) */
+  /*
+   * Grafik paleti (panel). dataviz validate_palette ile doğrulandı (docs/decisions/0006):
+   * kategorik en fazla 2 seri, sabit sırada. chart-1 tek serili grafiklerin de rengidir.
+   * Izgara/eksen için metin token'ları (border, muted-foreground) kullanılır.
+   */
   --chart-1: var(--color-brand-600);
-  --chart-2: var(--color-ftf-forest-500);
-  --chart-3: var(--color-ftf-wheat-500);
-  --chart-4: var(--color-brand-300);
-  --chart-5: var(--color-navy-500);
+  --chart-2: var(--color-ftf-wheat-600);
 
   --sidebar: var(--color-cream-100);
   --sidebar-foreground: var(--color-navy-800);
@@ -222,6 +223,9 @@
   --border: rgb(248 244 235 / 0.12);
   --input: var(--color-navy-500);
   --ring: var(--color-brand-300);
+
+  --chart-1: var(--color-brand-300);
+  --chart-2: var(--color-ftf-wheat-600);
 
   --sidebar: var(--color-navy-900);
   --sidebar-foreground: var(--color-cream-50);

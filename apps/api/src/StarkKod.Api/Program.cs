@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Http.Features;
 using Scalar.AspNetCore;
 using StarkKod.Api.Analytics;
+using StarkKod.Api.Auth;
 using StarkKod.Api.Data;
 using StarkKod.Api.Endpoints;
 using StarkKod.Api.Hosting;
@@ -26,12 +27,17 @@ builder.Services.Configure<AnalyticsOptions>(o =>
 builder.Services.AddSingleton<ISaltProvider, SaltProvider>();
 // DATABASE_URL yoksa veri kaynağı ve AnalyticsStore kaydedilmez (uç noktalar bunu tolere eder).
 builder.Services.AddDatabase(builder.Configuration);
+// Panel: Supabase JWT (JWKS) + admin_users kontrolü (spec §12.2).
+builder.Services.AddSupabaseAuth(builder.Configuration);
+builder.Services.AddAdminPolicy();
 
 var app = builder.Build();
 
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.UseRateLimiter();
+app.UseAuthentication();
+app.UseAuthorization();
 
 if (app.Environment.IsDevelopment())
 {
@@ -43,6 +49,7 @@ var api = app.MapGroup("/api");
 api.MapHealthEndpoints();
 api.MapCollectEndpoints();
 api.MapContactEndpoints();
+api.MapAdminEndpoints();
 
 app.Run();
 

@@ -324,6 +324,7 @@ Kaynak: şirketin paylaştığı 1024×1024 JPEG logo. Bu görselden **vektöre 
 | `/panel` | Analitik genel bakış | Client (korumalı) |
 | `/panel/sayfalar` | Sayfa ve giriş/çıkış analizi | Client (korumalı) |
 | `/panel/tiklamalar` | Tıklama analizi | Client (korumalı) |
+| `/panel/mesajlar` | İletişim formu mesajları, okundu işaretleme | Client (korumalı) |
 
 Menü: **Ana Sayfa · Hakkımızda · Ürünlerimiz (açılır: FTF) · İletişim** + "Bize Ulaşın" CTA.
 
@@ -599,7 +600,7 @@ Ortak sorgu parametreleri: `from`, `to` (ISO tarih, Europe/Istanbul), `interval`
 3. **KPI kartları (8 adet):** Toplam Tıklama · Sayfa Görüntüleme · Tekil Ziyaretçi · Giriş · Çıkış · Ort. Oturum Süresi · Hemen Çıkma Oranı · (Canlı). Her kartta büyük sayı (tabular-nums), önceki döneme göre % değişim (yeşil/kırmızı ok) ve mini sparkline.
 4. **Ana grafik:** seçilebilir metrikli zaman serisi (ECharts çizgi/alan). "Giriş vs Çıkış" karşılaştırmalı görünüm.
 5. **Tablolar:** En çok görüntülenen sayfalar · Giriş sayfaları · Çıkış sayfaları · En çok tıklanan öğeler.
-6. **Dağılımlar:** Trafik kaynakları (yatay bar) · Cihaz (donut) · Ülke/Şehir (liste).
+6. **Dağılımlar:** Trafik kaynakları (yatay bar) · Cihaz (yatay bar liste; donut yerine, karar 0006) · Ülke/Şehir (liste).
 
 ### 13.3 Tasarım
 - Kamuya açık siteyle aynı token'lar kullanılır, ancak **sakin ve yoğun bilgi** odaklı bir düzen kurulur: animasyon minimumda tutulur (yalnızca sayıların CountUp girişi ve kart fade-in).
@@ -916,7 +917,7 @@ kapat. Ardından veritabanında oluşan satırları SQL ile göster. Commit: "fe
 
 **Kapsam**
 - API: Supabase JWT doğrulama (JWKS), `admin` policy (`admin_users` kontrolü), §12.2'deki tüm uç noktalar. Metrik SQL'leri §10 tanımlarıyla birebir uyumlu, saat dilimi `Europe/Istanbul`. Bu SQL'ler için testler yazılır.
-- Web: supabase-js ile `AuthService` (signals), `authGuard`, Bearer token ekleyen HTTP interceptor (yalnızca `/api/admin/*` için), `/panel/giris`, `/panel`, `/panel/sayfalar`, `/panel/tiklamalar`
+- Web: supabase-js ile `AuthService` (signals), `authGuard`, Bearer token ekleyen HTTP interceptor (yalnızca `/api/admin/*` için), `/panel/giris`, `/panel`, `/panel/sayfalar`, `/panel/tiklamalar`, `/panel/mesajlar`
 - Panel bileşenleri: tarih aralığı seçici, canlı kart (15 sn polling, sekme gizliyken durur), KPI kartları (önceki döneme göre % fark + sparkline), ECharts zaman serisi, tablolar, dağılım grafikleri, iletişim mesajları listesi
 - Boş durumlar, skeleton'lar, hata durumları, açık/koyu tema
 - İlk yönetici kullanıcıyı ekleme talimatı (README'ye: Supabase'de kullanıcı davet et + `admin_users`'a ekleyen SQL)

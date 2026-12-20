@@ -1,5 +1,6 @@
 using Npgsql;
 using StarkKod.Api.Analytics;
+using StarkKod.Api.Auth;
 
 namespace StarkKod.Api.Data;
 
@@ -31,6 +32,8 @@ public static class Database
 
         services.AddSingleton(_ => new NpgsqlDataSourceBuilder(csb.ConnectionString).Build());
         services.AddSingleton<AnalyticsStore>();
+        services.AddSingleton<MetricsStore>();
+        services.AddSingleton<AdminDirectory>();
         return services;
     }
 }
