@@ -924,11 +924,15 @@ kapat. Ardından veritabanında oluşan satırları SQL ile göster. Commit: "fe
 - **dataviz** prensipleri: tutarlı renk paleti, okunabilir eksenler, tabular rakamlar
 
 **Kabul kriterleri**
-- [ ] Giriş yapmamış kullanıcı `/panel`'e giremiyor. `admin_users`'ta olmayan kullanıcı 403 alıyor
-- [ ] KPI'lar veritabanında elle çalıştırılan SQL sonuçlarıyla birebir aynı
-- [ ] "Şu an sitede" sayısı, başka bir tarayıcıdan siteye girildiğinde 15 sn içinde artıyor, sekme kapanınca azalıyor
-- [ ] Tarih aralığı değişince tüm kartlar ve grafikler tutarlı şekilde güncelleniyor
-- [ ] Panel mobilde kullanılabilir. Panel sayfaları `noindex` ve analitik izleme dışında
+- [x] Giriş yapmamış kullanıcı `/panel`'e giremiyor. `admin_users`'ta olmayan kullanıcı 403 alıyor
+- [x] KPI'lar veritabanında elle çalıştırılan SQL sonuçlarıyla birebir aynı
+- [x] "Şu an sitede" sayısı, başka bir tarayıcıdan siteye girildiğinde 15 sn içinde artıyor, sekme kapanınca azalıyor
+- [x] Tarih aralığı değişince tüm kartlar ve grafikler tutarlı şekilde güncelleniyor
+- [x] Panel mobilde kullanılabilir. Panel sayfaları `noindex` ve analitik izleme dışında
+
+> **Durum (2026-12-20): Tamamlandı** — commit `23e2cf3`. Kabul kriterleri yerel Supabase + seed verisiyle
+> doğrulandı (API testleri 86/86, KPI'lar elle SQL ile birebir). Giriş akışı ve ekran görüntüleri Playwright yerine
+> uygulama içi tarayıcıda elle doğrulandı; Playwright bilinçli olarak eklenmedi (karar 0006).
 
 **🟢 Claude Code Promptu — Faz 4**
 ```

@@ -17,6 +17,10 @@
      gerçek `<table>` öğesiyle.
 2. **Canlı Supabase'deki Faz 3 test kayıtları** (3 oturum, 7 olay) şimdilik kalıyor; Faz 5 yayınından önce tekrar sorulacak.
    Bu fazda uzak veritabanına hiçbir değişiklik yapılmadı.
+3. **Spec sapmaları onaylandı:** cihaz dağılımı donut yerine yatay çubuk liste; ek `/panel/mesajlar` rotası.
+   Spec §13 ve rota tablosu güncellendi.
+4. **Playwright eklenmedi:** giriş akışı ve ekran görüntüleri uygulama içi tarayıcıda elle doğrulandı. Yetki ve metrikler
+   API testleriyle zaten korunuyor; küçük bir panel için ayrı bir E2E aracının bakım maliyeti faydasından yüksek görüldü.
 
 ## Teknik kararlar
 
