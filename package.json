@@ -1,0 +1,16 @@
+{
+  "name": "stark-kod",
+  "private": true,
+  "description": "Stark Kod kurumsal web sitesi — kolaylık script'leri (monorepo aracı kullanılmaz, bkz. docs/decisions/0001)",
+  "scripts": {
+    "web:install": "npm --prefix apps/web ci",
+    "web:start": "npm --prefix apps/web run start",
+    "web:build": "npm --prefix apps/web run build",
+    "web:test": "npm --prefix apps/web run test:ci",
+    "web:lint": "npm --prefix apps/web run lint",
+    "api:start": "dotnet run --project apps/api/src/StarkKod.Api",
+    "api:test": "cd apps/api && dotnet test --solution StarkKod.sln",
+    "db:start": "npx supabase start",
+    "db:stop": "npx supabase stop"
+  }
+}

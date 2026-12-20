@@ -1,0 +1,47 @@
+# OS / editör
+.DS_Store
+Thumbs.db
+.idea/
+*.swp
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# Ortam değişkenleri (gizli) — örnek dosyalar hariç
+.env
+.env.*
+!.env.example
+
+# Node / Angular
+node_modules/
+dist/
+.angular/
+coverage/
+*.tsbuildinfo
+npm-debug.log*
+
+# .NET
+bin/
+obj/
+TestResults/
+*.user
+*.suo
+.vs/
+
+# Supabase (yerel)
+supabase/.branches/
+supabase/.temp/
+
+# Playwright
+playwright-report/
+test-results/
+blob-report/
+
+# Vercel
+.vercel/
+
+# Ham logo teslim klasörü (dosyalar apps/web/public/brand altına taşınır)
+assets-inbox/
+
+# Nx önbelleği (spartan CLI)
+.nx/

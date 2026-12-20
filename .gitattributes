@@ -1,0 +1,14 @@
+# Tüm metin dosyaları depoda ve çalışma kopyasında LF (Prettier ve .editorconfig ile uyumlu)
+* text=auto eol=lf
+
+# Windows'a özgü dosyalar
+*.sln text eol=crlf
+*.{cmd,bat} text eol=crlf
+
+# İkili dosyalar
+*.png binary
+*.jpg binary
+*.ico binary
+*.webp binary
+*.avif binary
+*.woff2 binary
