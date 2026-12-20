@@ -12,6 +12,8 @@ export interface CompanyInfo {
   phone: string | null;
   email: string | null;
   socials: { label: string; href: string; icon: 'linkedin' | 'x' | 'instagram' }[];
+  /** TODO(STARK): kuruluş yılı (JSON-LD foundingDate). */
+  foundingYear: number | null;
 }
 
 export const COMPANY: CompanyInfo = {
@@ -36,4 +38,14 @@ export const COMPANY: CompanyInfo = {
   email: null,
   // TODO(STARK): LinkedIn, X, Instagram bağlantıları
   socials: [],
+  foundingYear: null,
 };
+
+/** Koordinat (env) varsa ona, yoksa adrese yol tarifi (spec §9). */
+export function directionsUrl(lat: number | null, lng: number | null): string {
+  const destination =
+    lat !== null && lng !== null
+      ? `${lat},${lng}`
+      : encodeURIComponent(`Teknopark İstanbul, ${COMPANY.address.full}`);
+  return `https://www.google.com/maps/dir/?api=1&destination=${destination}`;
+}

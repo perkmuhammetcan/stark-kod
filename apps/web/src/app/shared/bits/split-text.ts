@@ -6,6 +6,8 @@
  * Kullanım: <h1 skSplitText splitType="words">Başlık</h1>
  * - Metin sunucuda düz olarak render edilir (SEO, prerender); bölme yalnızca tarayıcıda.
  * - GSAP SplitText ekran okuyucular için aria-label ekler (aria: 'auto').
+ * - Yalnızca masaüstü + hassas işaretçide çalışır (MEDIA.heavy): mobilde başlık prerender
+ *   edildiği hâliyle kalır — bölme/yerleşim maliyeti ve LCP gecikmesi olmaz.
  * - reduced-motion'da hiçbir şey yapılmaz; destroy'da bölme geri alınır.
  */
 import { DestroyRef, Directive, ElementRef, afterNextRender, inject, input } from '@angular/core';
@@ -38,7 +40,7 @@ export class SplitTextDirective {
       if (destroyed) return;
 
       const mm = gsap.matchMedia();
-      mm.add(MEDIA.motionOk, () => {
+      mm.add(MEDIA.heavy, () => {
         const type = this.splitType();
         const split = SplitText.create(el, {
           type: type === 'lines' ? 'lines' : type === 'chars' ? 'words,chars' : 'words',

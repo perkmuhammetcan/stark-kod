@@ -859,6 +859,8 @@ görüntüsünü çek ve incele, sorunları düzelt. ui-ux-pro-max ile UX/a11y i
 Lighthouse skorlarını raporla. Commit: "feat: faz 2 - kurumsal sayfalar ve harita".
 ```
 
+> **Karar (2026-12-20):** Referans seçimini Claude yapar ve raporlar; Google Maps değerleri gelene kadar statik yedek kart kullanılır. Bkz. `docs/decisions/0003-faz2-kararlari.md`.
+
 ---
 
 ### Faz 3 — Supabase şeması, .NET API ve ziyaretçi izleme

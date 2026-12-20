@@ -176,8 +176,26 @@ Davranışlar:
 - İncelemeler: 21st `check` (devre dışı buton imleci, tek seferlik yazı boyutu → `text-nav`
   token'ı düzeltildi), ui-ux-pro-max (focus-not-obscured → `scroll-padding-top` eklendi).
 
+## 10. Faz 2 bölüm referansları
+
+Seçim Claude tarafından yapıldı (karar 0003). 21st kod kotası dolduğu için yapı küçük
+resimlerden alındı; görsel dil tamamen Stark Kod / FTF token'larıyla yeniden yazıldı.
+
+| Bölüm | Referans (21st.dev) | Alınan fikir |
+|---|---|---|
+| Ana sayfa hero | Effect, Depot hero bölümleri | Koyu tam ekran, ortalanmış başlık + iki CTA, kaydırma ipucu |
+| FTF vitrini | CodeRabbit ürün bölümü | Ürün kimliği + değer önerisi solda, arayüz maketi sağda |
+| Tarladan Finansa | "Story scroll" (@boudjadjasamira), Process Stepper | Pin + yatay ilerleyen adım şeridi, ilerleme çubuğu |
+| Hakkımızda zaman çizelgesi | "Steps" (@adit-firdaus) | Dikey çizgi + numaralı düğümler |
+| İletişim | Civo iletişim sayfası | Sol bilgi kartı + sağ form, altta tam genişlik harita |
+| CTA bandı | Optimizely CTA | Koyu yuvarlak panel, tek ana eylem |
+
+Kontroller: 21st `check` (0 hata, 0 uyarı; büyük harfli eyebrow önerisi tasarım kararı olarak
+bırakıldı), ui-ux-pro-max §1–§3 (odak görünürlüğü, 44px hedefler, CLS, kontrast — dekoratif
+adım numaraları `text-muted-foreground`'a çekildi).
+
 ## Açık noktalar
 
 - `TODO(STARK)`: FTF logosu, ticari unvan, telefon, e-posta, adres blok/kapı no, sosyal bağlantılar.
-- İlk yük ~108 kB (gzip). Lighthouse ölçümü Faz 5'te; `cn` paketi ~45 kB ham ekliyor,
+- İlk yük ~112 kB (gzip), büyük kısmı Angular çekirdeği. `cn` paketi ~33 kB ham ekliyor,
   gerekirse `cn/lite` veya `tailwind-merge`'e geçiş değerlendirilir.

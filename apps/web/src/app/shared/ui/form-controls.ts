@@ -19,6 +19,18 @@ export class Input {
   protected readonly computedClass = computed(() => cn(FIELD, 'h-11', this.userClass()));
 }
 
+/** <select skSelect> — yerel açılır liste; ok simgesini sarmalayıcı çizer (bkz. iletişim formu). */
+@Directive({
+  selector: 'select[skSelect]',
+  host: { '[class]': 'computedClass()' },
+})
+export class Select {
+  readonly userClass = input('', { alias: 'class' });
+  protected readonly computedClass = computed(() =>
+    cn(FIELD, 'h-11 cursor-pointer appearance-none pr-10', this.userClass()),
+  );
+}
+
 /** <textarea skTextarea rows="5"> */
 @Directive({
   selector: 'textarea[skTextarea]',

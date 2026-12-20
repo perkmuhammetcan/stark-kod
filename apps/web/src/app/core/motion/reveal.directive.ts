@@ -21,6 +21,8 @@ const FROM: Record<RevealEffect, gsap.TweenVars> = {
  * - Yalnızca transform + opacity anime edilir.
  * - reduced-motion'da hiçbir şey yapılmaz: içerik prerender edildiği hâliyle görünür.
  * - İlk render anında zaten görünür alandaki öğeler gizlenmez (LCP ve titreme olmaz).
+ * - URL çapasının hedefi (veya onu içeren öğe) anime edilmez: router hedefi dönüşümlü
+ *   konumundan ölçer; başlangıçtaki y kayması hedefi header'ın altına iterdi.
  * - Tüm tween ve ScrollTrigger'lar gsap.matchMedia ile kurulur, DestroyRef'te revert edilir.
  */
 @Directive({ selector: '[skReveal]' })
@@ -45,6 +47,9 @@ export class RevealDirective {
       const el = this.host.nativeElement;
       const rect = el.getBoundingClientRect();
       if (rect.top < window.innerHeight && rect.bottom > 0) return; // zaten görünür
+      const anchor = decodeURIComponent(location.hash.slice(1));
+      const target = anchor ? document.getElementById(anchor) : null;
+      if (target && (el === target || el.contains(target))) return; // çapa hedefi
 
       void loadGsap().then(({ gsap }) => {
         if (destroyed) return;

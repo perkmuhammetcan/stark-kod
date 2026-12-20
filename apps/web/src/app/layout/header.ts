@@ -217,16 +217,19 @@ export class Header {
   protected readonly dropdownOpen = signal(false);
   protected readonly mobileOpen = signal(false);
 
-  private readonly url = toSignal(
+  // Her NavigationEnd yeni bir nesne üretir: ilk gezinmede URL değişmese de ('/' → '/')
+  // rota verisine bağlı hesaplamalar (headerTone) yeniden çalışır.
+  private readonly navEnd = toSignal(
     this.router.events.pipe(
       filter((e): e is NavigationEnd => e instanceof NavigationEnd),
-      map((e) => e.urlAfterRedirects),
+      map((e) => ({ url: e.urlAfterRedirects })),
     ),
-    { initialValue: this.router.url },
+    { initialValue: { url: this.router.url } },
   );
+  private readonly url = computed(() => this.navEnd().url);
 
   private readonly headerTone = computed(() => {
-    this.url(); // rota değişince yeniden hesapla
+    this.navEnd(); // her gezinmede yeniden hesapla
     let snap: ActivatedRouteSnapshot | null = this.router.routerState.snapshot.root;
     let tone: unknown;
     while (snap) {

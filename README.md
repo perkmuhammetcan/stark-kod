@@ -67,6 +67,9 @@ cd apps/api && dotnet test --solution StarkKod.sln
 - Token'lar: `apps/web/src/styles/tokens.css` — kararlar ve kontrast tablosu: `docs/decisions/design-system.md`
 - Styleguide (yalnızca dev build): `npm run web:start` → http://localhost:4200/_styleguide
 - Favicon seti logodan üretilir: `npm --prefix apps/web run brand:favicons`
+- Paylaşım görseli (1200×630): `npm --prefix apps/web run brand:og` · Türkçe font alt kümeleri: `npm --prefix apps/web run brand:fonts`
+- `npm run build` sonrası `scripts/postbuild.mjs`: sitemap.xml, robots.txt (`SITE_URL`), 404.html ve satır içi CSS
+- Google Maps için `apps/web/.env`: `GOOGLE_MAPS_API_KEY`, `GOOGLE_MAPS_MAP_ID`, `COMPANY_LAT`, `COMPANY_LNG` (boşsa statik konum kartı)
 
 ## Veritabanı (yerel)
 
@@ -82,7 +85,7 @@ Proje, [şartnamedeki](docs/PROJECT_SPEC.md#16-fazlar) fazlara göre ilerler. Du
 
 - [x] Faz 0 — Proje iskeleti
 - [x] Faz 1 — Tasarım sistemi, layout ve motion altyapısı
-- [ ] Faz 2 — Kurumsal sayfalar ve Google Maps
+- [x] Faz 2 — Kurumsal sayfalar ve Google Maps
 - [ ] Faz 3 — Supabase şeması, .NET API ve ziyaretçi izleme
 - [ ] Faz 4 — Yönetici girişi ve analitik paneli
 - [ ] Faz 5 — Vercel'e dağıtım ve yayın

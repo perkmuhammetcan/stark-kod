@@ -6,9 +6,8 @@
 /* spartan/ui preset: semantik renk eşlemeleri (bg-primary, text-muted-foreground ...) ve varyantlar */
 @import '@spartan-ng/brain/hlm-tailwind-preset.css';
 
-/* Self-host fontlar (spec §7.3) — latin + latin-ext (Türkçe), font-display: swap */
-@import '@fontsource-variable/inter/index.css';
-@import '@fontsource-variable/outfit/index.css';
+/* Self-host fontlar (spec §7.3) — latin + Türkçe alt kümesi, font-display: swap */
+@import './fonts.css';
 
 /* Stark Kod + FTF token'ları — spartan'ın varsayılan temasını ezer */
 @import './tokens.css';

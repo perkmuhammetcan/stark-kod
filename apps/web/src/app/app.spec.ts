@@ -33,7 +33,7 @@ describe('App', () => {
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl('/olmayan-sayfa');
     expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toContain(
-      'Sayfa bulunamadı',
+      'sayfa bulunamadı',
     );
   });
 

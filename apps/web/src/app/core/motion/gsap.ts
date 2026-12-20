@@ -38,4 +38,6 @@ export const MEDIA = {
   motionOk: '(prefers-reduced-motion: no-preference)',
   reduced: '(prefers-reduced-motion: reduce)',
   desktop: '(min-width: 768px)',
+  /** Ağır efektler: masaüstü + hassas işaretçi + hareket serbest (MotionPreferences.allowHeavyEffects ile aynı). */
+  heavy: '(min-width: 768px) and (pointer: fine) and (prefers-reduced-motion: no-preference)',
 } as const;
