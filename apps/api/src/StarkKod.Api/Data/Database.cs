@@ -23,7 +23,8 @@ public static class Database
         if (csb is null)
         {
             // Değer asla loglanmaz (parola içerir); API veritabanısız açılır, /api/health "db" hatası verir.
-            Console.Error.WriteLine("DATABASE_URL okunamadı: Npgsql bağlantı dizesi ya da postgresql:// adresi bekleniyor.");
+            Console.Error.WriteLine(
+                "DATABASE_URL okunamadı: Npgsql bağlantı dizesi ya da postgresql:// adresi bekleniyor. " + Describe(raw));
             return services;
         }
 
@@ -86,5 +87,14 @@ public static class Database
         {
             return null;
         }
+    }
+
+    /// <summary>Değeri ifşa etmeden biçim teşhisi: uzunluk, ilk karakter türü ve beklenen işaretler.</summary>
+    internal static string Describe(string raw)
+    {
+        var v = raw.Trim();
+        var first = v.Length == 0 ? "yok" : char.IsLetter(v[0]) ? "harf" : $"U+{(int)v[0]:X4}";
+        return $"(uzunluk {raw.Length}, ilk karakter {first}, 'Host=' {v.Contains("Host=", StringComparison.OrdinalIgnoreCase)}, "
+            + $"'://' {v.Contains("://", StringComparison.Ordinal)}, ';' sayısı {v.Count(c => c == ';')}, satır sonu {v.Contains('\n')})";
     }
 }
