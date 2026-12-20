@@ -1,0 +1,53 @@
+name: Uptime
+
+# Faz 6 (karar 0012): canlı siteyi ve API'yi saatte bir yoklar. Bir kontrol 3 denemede de başarısız
+# olursa iş kırmızı biter ve GitHub, zamanlamayı en son değiştiren kişiye e-posta bildirimi yollar.
+# Saatlik seçildi: depo özelse Actions dakika kotasını korur (ayda ~720 kısa çalışma).
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: uptime
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: canlı site ve API
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SITE: https://stark-kod-web.vercel.app
+    steps:
+      - name: Kontroller
+        shell: bash
+        run: |
+          set -u
+          fail=0
+
+          # check <ad> <yol> <yanıtta aranacak metin>
+          check() {
+            local name="$1" path="$2" needle="$3" body code
+            for attempt in 1 2 3; do
+              body=$(curl -sS --max-time 20 -w '\n%{http_code}' "$SITE$path") || body=$'\n000'
+              code="${body##*$'\n'}"
+              if [ "$code" = "200" ] && grep -q -- "$needle" <<<"$body"; then
+                echo "ok   $name ($path)"
+                return 0
+              fi
+              echo "uyarı $name: deneme $attempt, HTTP $code"
+              sleep 15
+            done
+            echo "::error title=Uptime::$name başarısız ($path, son HTTP $code)"
+            fail=1
+          }
+
+          check "Ana sayfa" "/" "Stark Kod"
+          check "FTF sayfası" "/urunler/farm-technology-and-finance" "Bir Stark Kod ürünü"
+          check "API ve veritabanı" "/api/health" '"db":"ok"'
+
+          exit $fail

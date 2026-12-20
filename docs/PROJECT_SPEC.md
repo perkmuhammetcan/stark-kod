@@ -1026,7 +1026,7 @@ Commit: "chore: faz 5 - vercel dağıtımı ve yayın".
 - **Basit içerik yönetimi:** metinleri ve haberleri Supabase tablosundan okuyup build sırasında prerender etmek
 - **Blog / Haberler** bölümü — yapıldı: `/haberler`, içerik `news.ts` (karar 0011)
 - **Panel geliştirmeleri:** CSV dışa aktarma, haftalık özet e-postası, hedef/dönüşüm tanımları (ör. "iletişim formu gönderildi"), `analytics_daily` özet tablosu — CSV ve dönüşüm hedefi yapıldı; haftalık e-posta ve `analytics_daily` ertelendi (karar 0010)
-- **Uptime izleme** ve hata takibi (Sentry vb.)
+- **Uptime izleme** ve hata takibi (Sentry vb.) — uptime GitHub Actions ile yapıldı; tarayıcı hata takibi ertelendi (karar 0012)
 
 ---
 
