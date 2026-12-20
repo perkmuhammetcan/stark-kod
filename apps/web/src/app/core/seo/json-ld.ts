@@ -66,3 +66,24 @@ export function breadcrumbJsonLd(items: { name: string; path: string }[]): objec
     })),
   };
 }
+
+/** Haber yazısı (Faz 6, karar 0011): yayıncı ve yazar Stark Kod'dur. */
+export function newsArticleJsonLd(post: {
+  title: string;
+  summary: string;
+  date: string;
+  path: string;
+}): object {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'NewsArticle',
+    headline: post.title,
+    description: post.summary,
+    datePublished: `${post.date}T09:00:00+03:00`,
+    inLanguage: 'tr',
+    mainEntityOfPage: `${site()}${post.path}`,
+    image: [`${site()}/og/stark-kod.png`],
+    author: { '@id': orgId() },
+    publisher: { '@id': orgId() },
+  };
+}

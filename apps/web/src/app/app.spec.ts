@@ -50,7 +50,7 @@ describe('App', () => {
     const labels = [
       ...(menu?.querySelectorAll(':scope > ul > li > a, :scope > ul > li button') ?? []),
     ].map((n) => n.textContent?.trim());
-    expect(labels).toEqual(['Ana Sayfa', 'Hakkımızda', 'Ürünlerimiz', 'İletişim']);
+    expect(labels).toEqual(['Ana Sayfa', 'Hakkımızda', 'Ürünlerimiz', 'Haberler', 'İletişim']);
     expect(el.querySelector('a[data-track="nav-cta-contact"]')?.textContent?.trim()).toBe(
       'Bize Ulaşın',
     );

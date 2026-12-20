@@ -9,6 +9,9 @@ const PAGES = [
   "/iletisim",
   "/kvkk",
   "/gizlilik",
+  "/haberler",
+  "/haberler/stark-kod-web-sitesi-yayinda",
+  "/haberler/ftf-web-uygulamasi-kullanimda-mobil-uygulama-yolda",
 ];
 
 test.use({ reducedMotion: "reduce" });
@@ -16,6 +19,8 @@ test.use({ reducedMotion: "reduce" });
 test.describe("kamuya açık sayfalar", () => {
   for (const width of [375, 768, 1440]) {
     test(`${width}px: tek h1, yatay taşma yok`, async ({ page }) => {
+      // Tüm sayfalar tek testte gezilir; dev sunucusunda ilk derleme yavaş olabilir.
+      test.setTimeout(PAGES.length * 10_000);
       await page.setViewportSize({ width, height: 900 });
       for (const path of PAGES) {
         await page.goto(path);

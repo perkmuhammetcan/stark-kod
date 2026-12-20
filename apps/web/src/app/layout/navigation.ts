@@ -1,4 +1,4 @@
-/** Site menüsü — spec §8: Ana Sayfa · Hakkımızda · Ürünlerimiz (açılır: FTF) · İletişim + "Bize Ulaşın". */
+/** Site menüsü — spec §8: Ana Sayfa · Hakkımızda · Ürünlerimiz (açılır: FTF) · Haberler (Faz 6) · İletişim + "Bize Ulaşın". */
 export interface NavLink {
   label: string;
   path: string;
@@ -32,6 +32,7 @@ export const MAIN_NAV: NavLink[] = [
       },
     ],
   },
+  { label: 'Haberler', path: '/haberler', track: 'nav-news' },
   { label: 'İletişim', path: '/iletisim', track: 'nav-contact' },
 ];
 

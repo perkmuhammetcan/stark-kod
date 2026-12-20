@@ -28,11 +28,13 @@ const publicRoutes = Object.keys(routes)
 const priority = (r) =>
   r === '/'
     ? '1.0'
-    : r.split('/').length > 2
-      ? '0.9'
-      : r === '/kvkk' || r === '/gizlilik'
-        ? '0.3'
-        : '0.8';
+    : r.startsWith('/haberler/')
+      ? '0.6'
+      : r.split('/').length > 2
+        ? '0.9'
+        : r === '/kvkk' || r === '/gizlilik'
+          ? '0.3'
+          : '0.8';
 const today = new Date().toISOString().slice(0, 10);
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

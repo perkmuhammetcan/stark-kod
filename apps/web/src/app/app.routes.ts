@@ -1,8 +1,9 @@
 import { Routes } from '@angular/router';
 
-import { breadcrumbJsonLd, ftfJsonLd } from './core/seo/json-ld';
+import { breadcrumbJsonLd, ftfJsonLd, newsArticleJsonLd } from './core/seo/json-ld';
 import type { PageSeo } from './core/seo/seo';
 import { KVKK, PRIVACY } from './features/public/content/legal';
+import { NEWS, newsPath } from './features/public/content/news';
 import { DEV_ROUTES } from './dev-routes';
 
 const seo = (s: PageSeo) => ({ seo: s });
@@ -60,6 +61,36 @@ export const routes: Routes = [
       ],
     }),
   },
+  {
+    path: 'haberler',
+    title: 'Haberler | Stark Kod',
+    loadComponent: () => import('./features/public/pages/news').then((m) => m.NewsPage),
+    data: seo({
+      path: '/haberler',
+      description: "Stark Kod'dan haberler: şirketimizden ve amiral ürünümüz FTF'den duyurular.",
+      jsonLd: [breadcrumbJsonLd([{ name: 'Haberler', path: '/haberler' }])],
+    }),
+  },
+  // Her haber için ayrı statik rota: prerender, sitemap ve SEO verisi otomatik (karar 0011).
+  ...NEWS.map((post) => ({
+    path: newsPath(post).slice(1),
+    title: `${post.title} | Stark Kod`,
+    loadComponent: () => import('./features/public/pages/news-post').then((m) => m.NewsPostPage),
+    data: {
+      post,
+      ...seo({
+        path: newsPath(post),
+        description: post.summary,
+        jsonLd: [
+          newsArticleJsonLd({ ...post, path: newsPath(post) }),
+          breadcrumbJsonLd([
+            { name: 'Haberler', path: '/haberler' },
+            { name: post.title, path: newsPath(post) },
+          ]),
+        ],
+      }),
+    },
+  })),
   {
     path: 'iletisim',
     title: 'İletişim | Stark Kod',
