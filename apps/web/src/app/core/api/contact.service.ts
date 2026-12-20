@@ -1,4 +1,6 @@
-import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
 
 /** İletişim formu konuları (spec §8.2). `slug` URL'de ?konu= ile kullanılır. */
 export const CONTACT_TOPICS = [
@@ -20,13 +22,14 @@ export interface ContactMessage {
 }
 
 /**
- * İletişim gönderimi — FAZ 2: MOCK. Gerçek POST /api/contact bağlantısı Faz 3'te yapılacak.
- * Hiçbir yere veri göndermez ve saklamaz; yalnızca gecikme taklidi yapar.
+ * İletişim gönderimi — POST /api/contact (spec §12.1). Başarılıysa 202 döner; aksi hâlde hata fırlatır
+ * ve form "gönderilemedi" durumunu gösterir. Bal küpü alanı formda ayıklanır, buraya gelmez.
  */
 @Injectable({ providedIn: 'root' })
 export class ContactService {
+  private readonly http = inject(HttpClient);
+
   async send(message: ContactMessage): Promise<void> {
-    void message; // Faz 3: this.http.post('/api/contact', message)
-    await new Promise((resolve) => setTimeout(resolve, 700));
+    await firstValueFrom(this.http.post('/api/contact', message, { observe: 'response' }));
   }
 }

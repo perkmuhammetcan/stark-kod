@@ -71,6 +71,12 @@ test.describe('klavye', () => {
   });
 
   test('iletişim formu yalnızca klavyeyle doldurulup gönderilebilir', async ({ page }) => {
+    // API bu testte çalışmıyor: /api/contact sözleşmesini (spec §12.1) taklit et, gövdeyi yakala.
+    let body: Record<string, unknown> | undefined;
+    await page.route('**/api/contact', async (route) => {
+      body = route.request().postDataJSON() as Record<string, unknown>;
+      await route.fulfill({ status: 202 });
+    });
     await page.goto('/iletisim?konu=ftf-demo');
     await expect(page.locator('#c-topic')).toHaveValue('ftf-demo');
     await page.locator('#c-name').focus();
@@ -87,6 +93,13 @@ test.describe('klavye', () => {
     await page.locator('button[type="submit"]').focus();
     await page.keyboard.press('Enter');
     await expect(page.getByRole('status')).toContainText('Mesajınız alındı');
+    expect(body).toMatchObject({
+      name: 'Test Kullanıcı',
+      email: 'test@example.com',
+      topic: 'ftf-demo',
+      consent: true,
+    });
+    expect(body).not.toHaveProperty('website');
   });
 });
 

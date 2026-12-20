@@ -8,6 +8,7 @@ import {
 import { ViewportScroller } from '@angular/common';
 import { RouterLink, RouterOutlet } from '@angular/router';
 
+import { AnalyticsService } from './core/analytics/analytics.service';
 import { SmoothScrollService } from './core/motion/smooth-scroll.service';
 import { SeoService } from './core/seo/seo';
 import { Footer } from './layout/footer';
@@ -56,8 +57,10 @@ export class App {
     inject(SeoService).watchRouter(inject(DestroyRef));
     const smoothScroll = inject(SmoothScrollService);
     const viewportScroller = inject(ViewportScroller);
+    const analytics = inject(AnalyticsService);
     afterNextRender(() => {
       smoothScroll.init();
+      analytics.init();
       // Router çapa kaydırması (window.scrollTo) CSS scroll-margin'i dikkate almaz:
       // hedef, sabit header'ın altında 1rem boşlukla dursun.
       const header = document.querySelector('sk-header');
