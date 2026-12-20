@@ -15,6 +15,8 @@ module.exports = defineConfig([
     ],
     processor: angular.processInlineTemplates,
     rules: {
+      // shared/ui: kullanıcının class değeri cn() ile birleştirilir (spartan/helm deseni).
+      '@angular-eslint/no-input-rename': ['error', { allowedNames: ['class'] }],
       '@angular-eslint/directive-selector': [
         'error',
         {

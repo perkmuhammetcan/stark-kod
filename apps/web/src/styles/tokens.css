@@ -1,0 +1,274 @@
+/*
+ * Stark Kod tasarım token'ları — spec §7, docs/decisions/design-system.md
+ *
+ * Katman 1 (@theme): ham paletler, tipografi, hareket. Tailwind utility'leri üretir
+ *   (ör. bg-brand-600, text-navy-800, font-display, ease-out-expo).
+ * Katman 2 (:root / .dark / [data-brand="ftf"]): semantik değişkenler. spartan/ui ve
+ *   bileşenler yalnızca bunları kullanır (bg-primary, text-muted-foreground, ...).
+ *
+ * Logodan ölçülen 3 renk SABİTTİR: brand-600 #016299, navy-800 #1D333E, cream-50 #F8F4EB.
+ * Kontrast doğrulaması: npm run check:contrast
+ *
+ * `static`: tüm değişkenler, kullanılmasa da :root'a yazılır — runtime'da var(--color-…) ile
+ * okunanlar (Threads rengi, styleguide) için gerekli. Maliyeti birkaç kB (gzip'te çok daha az).
+ */
+
+@theme static {
+  /* ── Stark Kod mavisi (logo: kurt) ─────────────────────────────── */
+  --color-brand-50: #eef6fb;
+  --color-brand-100: #d6e9f5;
+  --color-brand-200: #aed3ec;
+  --color-brand-300: #4fa3d9;
+  --color-brand-400: #2788c4;
+  --color-brand-500: #0b73ae;
+  --color-brand-600: #016299;
+  --color-brand-700: #014e7b;
+  --color-brand-800: #023e62;
+  --color-brand-900: #032f4a;
+  --color-brand-950: #021f32;
+
+  /* ── Lacivert tonlu nötrler (logo: yazı) ───────────────────────── */
+  --color-navy-50: #f3f5f6;
+  --color-navy-100: #e3e9ec;
+  --color-navy-200: #c7d1d7;
+  --color-navy-300: #a0b0ba;
+  --color-navy-400: #758995;
+  --color-navy-500: #5a6f7c;
+  --color-navy-600: #44575f;
+  --color-navy-700: #31444f;
+  --color-navy-800: #1d333e;
+  --color-navy-900: #152731;
+  --color-navy-950: #0e1a22;
+
+  /* ── Krem (logo: zemin) ────────────────────────────────────────── */
+  --color-cream-50: #f8f4eb;
+  --color-cream-100: #f0e9da;
+  --color-cream-200: #e4d9c3;
+  --color-cream-300: #d2c3a6;
+
+  /* ── FTF ürün paleti (yalnızca data-brand="ftf" kapsamı) ───────── */
+  --color-ftf-forest-50: #edf5f0;
+  --color-ftf-forest-100: #d3e8dc;
+  --color-ftf-forest-200: #a9d2bb;
+  --color-ftf-forest-300: #7cb999;
+  --color-ftf-forest-500: #2f7c5b;
+  --color-ftf-forest-600: #256a4d;
+  --color-ftf-forest-700: #1d5a42;
+  --color-ftf-forest-800: #184a37;
+  --color-ftf-forest-900: #12392a;
+  --color-ftf-forest-950: #0b231a;
+  --color-ftf-wheat-300: #e3cb8f;
+  --color-ftf-wheat-400: #d6b566;
+  --color-ftf-wheat-500: #c9a24a;
+  --color-ftf-wheat-600: #a8832d;
+  --color-ftf-wheat-700: #7d6120;
+
+  /* ── Durum renkleri ────────────────────────────────────────────── */
+  --color-danger-50: #fdf0ee;
+  --color-danger-300: #f28b7a;
+  --color-danger-500: #d6402c;
+  --color-danger-600: #b42318;
+  --color-success-50: #edf7f1;
+  --color-success-500: #2e9a5f;
+  --color-success-700: #1b6b40;
+
+  /* ── Tipografi (spec §7.3) ─────────────────────────────────────── */
+  --font-sans:
+    'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Outfit Variable', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+
+  /* Başlık ölçeği — akışkan (mobil → masaüstü), 1.25 oranlı */
+  /* Menü ve buton etiketi: 15px (gövde 16px ile küçük metin 14px arası) */
+  --text-nav: 0.9375rem;
+  --text-nav--line-height: 1.4;
+
+  --text-display-2xl: clamp(2.75rem, 1.6rem + 5.2vw, 5.5rem);
+  --text-display-2xl--line-height: 1.02;
+  --text-display-2xl--letter-spacing: -0.03em;
+  --text-display-xl: clamp(2.25rem, 1.5rem + 3.4vw, 4rem);
+  --text-display-xl--line-height: 1.05;
+  --text-display-xl--letter-spacing: -0.025em;
+  --text-display-lg: clamp(1.875rem, 1.4rem + 2vw, 3rem);
+  --text-display-lg--line-height: 1.1;
+  --text-display-lg--letter-spacing: -0.02em;
+  --text-display-md: clamp(1.5rem, 1.25rem + 1.1vw, 2.25rem);
+  --text-display-md--line-height: 1.15;
+  --text-display-md--letter-spacing: -0.015em;
+  --text-display-sm: clamp(1.25rem, 1.15rem + 0.5vw, 1.5rem);
+  --text-display-sm--line-height: 1.25;
+  --text-display-sm--letter-spacing: -0.01em;
+
+  /* ── Hareket (spec §7.4) ───────────────────────────────────────── */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-in-quart: cubic-bezier(0.5, 0, 0.75, 0);
+  --default-transition-duration: 200ms;
+  --default-transition-timing-function: cubic-bezier(0.25, 1, 0.5, 1);
+
+  /* ── Yükseltme (gölge) ölçeği — lacivert tonlu, düşük opaklık ───── */
+  --shadow-xs: 0 1px 2px 0 rgb(14 26 34 / 0.06);
+  --shadow-sm: 0 1px 3px 0 rgb(14 26 34 / 0.08), 0 1px 2px -1px rgb(14 26 34 / 0.06);
+  --shadow-md: 0 4px 12px -2px rgb(14 26 34 / 0.1), 0 2px 4px -2px rgb(14 26 34 / 0.06);
+  --shadow-lg: 0 12px 32px -8px rgb(14 26 34 / 0.16), 0 4px 8px -4px rgb(14 26 34 / 0.06);
+  --shadow-xl: 0 24px 56px -12px rgb(14 26 34 / 0.24);
+
+  /* ── Yerleşim ──────────────────────────────────────────────────── */
+  --container-page: 76rem; /* 1216px içerik genişliği */
+  --spacing-header: 4.5rem; /* sabit header yüksekliği (kaydırmadan önce) */
+  --spacing-header-compact: 3.75rem;
+}
+
+/* Semantik katman → Tailwind utility'leri (bg-highlight, text-highlight, bg-cta ...) */
+@theme inline {
+  --color-surface: var(--surface);
+  --color-surface-foreground: var(--surface-foreground);
+  --color-highlight: var(--highlight);
+  --color-cta: var(--cta);
+  --color-cta-foreground: var(--cta-foreground);
+  --color-cta-hover: var(--cta-hover);
+  --color-primary-hover: var(--primary-hover);
+  --color-success: var(--success);
+}
+
+/*
+ * Varsayılan: Stark Kod, açık (krem) zemin.
+ * Değişken adları spartan/ui (shadcn) sözleşmesine uyar.
+ */
+:root {
+  color-scheme: light;
+  --radius: 0.75rem;
+
+  --background: var(--color-cream-50);
+  --foreground: var(--color-navy-800);
+  --surface: var(--color-cream-100); /* bölüm ayrımı için ikinci zemin */
+  --surface-foreground: var(--color-navy-800);
+  --card: #ffffff;
+  --card-foreground: var(--color-navy-800);
+  --popover: #ffffff;
+  --popover-foreground: var(--color-navy-800);
+
+  --primary: var(--color-brand-600);
+  --primary-hover: var(--color-brand-700);
+  --primary-foreground: #ffffff;
+  --secondary: var(--color-navy-100);
+  --secondary-foreground: var(--color-navy-800);
+  --muted: var(--color-cream-100);
+  --muted-foreground: var(--color-navy-600);
+  --accent: var(--color-brand-50);
+  --accent-foreground: var(--color-brand-700);
+
+  /* Vurgu: önemli rakamlar, küçük etiketler. CTA: dikkat çeken ikinci buton tonu. */
+  --highlight: var(--color-brand-600);
+  --cta: var(--color-brand-600);
+  --cta-hover: var(--color-brand-700);
+  --cta-foreground: #ffffff;
+
+  --destructive: var(--color-danger-600);
+  --success: var(--color-success-700);
+  --border: var(--color-cream-200);
+  --input: var(--color-navy-400);
+  --ring: var(--color-brand-600);
+
+  /* Grafik paleti (panel, Faz 4'te dataviz ile doğrulanacak) */
+  --chart-1: var(--color-brand-600);
+  --chart-2: var(--color-ftf-forest-500);
+  --chart-3: var(--color-ftf-wheat-500);
+  --chart-4: var(--color-brand-300);
+  --chart-5: var(--color-navy-500);
+
+  --sidebar: var(--color-cream-100);
+  --sidebar-foreground: var(--color-navy-800);
+  --sidebar-primary: var(--color-brand-600);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: var(--color-brand-50);
+  --sidebar-accent-foreground: var(--color-brand-700);
+  --sidebar-border: var(--color-cream-200);
+  --sidebar-ring: var(--color-brand-600);
+}
+
+/*
+ * Koyu yüzey: hero, footer, koyu bölümler ve panel koyu teması.
+ * .dark herhangi bir öğeye verilebilir; değişkenler alt ağaçta geçerli olur.
+ */
+.dark {
+  color-scheme: dark;
+
+  --background: var(--color-navy-950);
+  --foreground: var(--color-cream-50);
+  --surface: var(--color-navy-900);
+  --surface-foreground: var(--color-cream-50);
+  --card: var(--color-navy-900);
+  --card-foreground: var(--color-cream-50);
+  --popover: var(--color-navy-900);
+  --popover-foreground: var(--color-cream-50);
+
+  --primary: var(--color-brand-300);
+  --primary-hover: var(--color-brand-200);
+  --primary-foreground: var(--color-navy-950);
+  --secondary: var(--color-navy-800);
+  --secondary-foreground: var(--color-cream-50);
+  --muted: var(--color-navy-900);
+  --muted-foreground: var(--color-navy-300);
+  --accent: var(--color-navy-800);
+  --accent-foreground: var(--color-cream-50);
+
+  --highlight: var(--color-brand-300);
+  --cta: var(--color-brand-300);
+  --cta-hover: var(--color-brand-200);
+  --cta-foreground: var(--color-navy-950);
+
+  --destructive: var(--color-danger-300);
+  --success: var(--color-success-500);
+  --border: rgb(248 244 235 / 0.12);
+  --input: var(--color-navy-500);
+  --ring: var(--color-brand-300);
+
+  --sidebar: var(--color-navy-900);
+  --sidebar-foreground: var(--color-cream-50);
+  --sidebar-primary: var(--color-brand-300);
+  --sidebar-primary-foreground: var(--color-navy-950);
+  --sidebar-accent: var(--color-navy-800);
+  --sidebar-accent-foreground: var(--color-cream-50);
+  --sidebar-border: rgb(248 244 235 / 0.12);
+  --sidebar-ring: var(--color-brand-300);
+}
+
+/*
+ * FTF kapsamı (spec §7.2). Metin rengi Stark Kod laciverti kalır; yalnızca vurgular değişir.
+ * Buğday (wheat) az ve bilinçli kullanılır: --cta ve --highlight.
+ */
+[data-brand='ftf'] {
+  --primary: var(--color-ftf-forest-700);
+  --primary-hover: var(--color-ftf-forest-800);
+  --primary-foreground: #ffffff;
+  --accent: var(--color-ftf-forest-50);
+  --accent-foreground: var(--color-ftf-forest-800);
+  --highlight: var(--color-ftf-wheat-700);
+  --cta: var(--color-ftf-wheat-500);
+  --cta-hover: var(--color-ftf-wheat-400);
+  --cta-foreground: var(--color-navy-800);
+  --ring: var(--color-ftf-forest-700);
+}
+
+/* FTF + koyu yüzey (sıra fark etmez: <div class="dark" data-brand="ftf"> ya da iç içe) */
+.dark[data-brand='ftf'],
+.dark [data-brand='ftf'],
+[data-brand='ftf'] .dark {
+  --background: var(--color-ftf-forest-950);
+  --surface: var(--color-ftf-forest-900);
+  --card: var(--color-ftf-forest-900);
+  --popover: var(--color-ftf-forest-900);
+  --muted: var(--color-ftf-forest-900);
+  --muted-foreground: var(--color-ftf-forest-200);
+  --secondary: var(--color-ftf-forest-800);
+  --accent: var(--color-ftf-forest-800);
+  --accent-foreground: var(--color-cream-50);
+  --primary: var(--color-ftf-forest-300);
+  --primary-hover: var(--color-ftf-forest-200);
+  --primary-foreground: var(--color-ftf-forest-950);
+  --highlight: var(--color-ftf-wheat-400);
+  --cta: var(--color-ftf-wheat-500);
+  --cta-hover: var(--color-ftf-wheat-400);
+  --cta-foreground: var(--color-navy-800);
+  --ring: var(--color-ftf-forest-300);
+}

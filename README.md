@@ -13,7 +13,8 @@ Stark Kod'un kurumsal sitesi ve amiral ürünü **Farm Technology And Finance (F
 | `apps/web` | Angular 22 (standalone, zoneless, prerender + CSR panel), Tailwind v4, spartan/ui |
 | `apps/api` | .NET 10 Minimal API (`StarkKod.Api`) + xUnit v3 testleri |
 | `supabase` | Supabase CLI yapılandırması (`config.jsonc`) ve SQL migration'ları |
-| `.github/workflows` | CI (web: lint · format · test · build; api: build · test) |
+| `e2e` | Playwright uçtan uca testleri (reduced-motion, mobil menü) |
+| `.github/workflows` | CI (web: lint · format · kontrast · test · build; e2e; api: build · test) |
 
 ## Gereksinimler
 
@@ -51,11 +52,21 @@ Kökteki `package.json` aynı komutların kısayollarını içerir: `npm run api
 # Web
 npm --prefix apps/web run lint
 npm --prefix apps/web run test:ci
+npm --prefix apps/web run check:contrast  # tokens.css WCAG AA kontrast tablosu
 npm --prefix apps/web run build        # çıktı: apps/web/dist/web/browser (prerender edilmiş statik dosyalar)
+
+# Uçtan uca (ilk seferde: npm --prefix e2e ci && npm --prefix e2e run install-browsers)
+npm --prefix e2e test                  # dev sunucusunu kendisi başlatır (çalışıyorsa yeniden kullanır)
 
 # API
 cd apps/api && dotnet test --solution StarkKod.sln
 ```
+
+## Tasarım sistemi
+
+- Token'lar: `apps/web/src/styles/tokens.css` — kararlar ve kontrast tablosu: `docs/decisions/design-system.md`
+- Styleguide (yalnızca dev build): `npm run web:start` → http://localhost:4200/_styleguide
+- Favicon seti logodan üretilir: `npm --prefix apps/web run brand:favicons`
 
 ## Veritabanı (yerel)
 
@@ -70,7 +81,7 @@ npx supabase db push                   # uzak projeye uygulama — yalnızca ona
 Proje, [şartnamedeki](docs/PROJECT_SPEC.md#16-fazlar) fazlara göre ilerler. Durum:
 
 - [x] Faz 0 — Proje iskeleti
-- [ ] Faz 1 — Tasarım sistemi, layout ve motion altyapısı
+- [x] Faz 1 — Tasarım sistemi, layout ve motion altyapısı
 - [ ] Faz 2 — Kurumsal sayfalar ve Google Maps
 - [ ] Faz 3 — Supabase şeması, .NET API ve ziyaretçi izleme
 - [ ] Faz 4 — Yönetici girişi ve analitik paneli

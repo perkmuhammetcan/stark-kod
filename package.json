@@ -11,6 +11,7 @@
     "api:start": "dotnet run --project apps/api/src/StarkKod.Api",
     "api:test": "cd apps/api && dotnet test --solution StarkKod.sln",
     "db:start": "npx supabase start",
-    "db:stop": "npx supabase stop"
+    "db:stop": "npx supabase stop",
+    "web:e2e": "npm --prefix e2e test"
   }
 }

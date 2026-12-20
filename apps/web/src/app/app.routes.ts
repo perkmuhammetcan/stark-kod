@@ -1,5 +1,7 @@
 import { Routes } from '@angular/router';
 
+import { DEV_ROUTES } from './dev-routes';
+
 // Faz 0: tüm rotalar geçici sayfa bileşenini kullanır (spec §8 site haritası).
 // Gerçek sayfalar Faz 2 (kamuya açık) ve Faz 4 (panel) ile gelir.
 const placeholder = () => import('./shared/ui/page-placeholder').then((m) => m.PagePlaceholder);
@@ -72,6 +74,7 @@ export const routes: Routes = [
       },
     ],
   },
+  ...DEV_ROUTES,
   {
     path: '**',
     title: 'Sayfa bulunamadı | Stark Kod',
