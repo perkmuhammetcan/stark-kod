@@ -5,6 +5,7 @@ using StarkKod.Api.Auth;
 using StarkKod.Api.Data;
 using StarkKod.Api.Endpoints;
 using StarkKod.Api.Hosting;
+using StarkKod.Api.Mail;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -30,6 +31,8 @@ builder.Services.AddDatabase(builder.Configuration);
 // Panel: Supabase JWT (JWKS) + admin_users kontrolü (spec §12.2).
 builder.Services.AddSupabaseAuth(builder.Configuration);
 builder.Services.AddAdminPolicy();
+// İletişim formu e-postaları (Gmail SMTP); SMTP_* yoksa kapalı (karar 0009).
+builder.Services.AddContactMail(builder.Configuration);
 
 var app = builder.Build();
 

@@ -3,6 +3,7 @@ using Dapper;
 using Npgsql;
 using StarkKod.Api.Analytics;
 using StarkKod.Api.Hosting;
+using StarkKod.Api.Mail;
 
 namespace StarkKod.Api.Endpoints;
 
@@ -45,6 +46,7 @@ public static class ContactEndpoints
     private static async Task<IResult> HandleAsync(
         ContactRequest request,
         IServiceProvider services,
+        ContactNotifier notifier,
         ILoggerFactory loggers,
         CancellationToken ct)
     {
@@ -61,6 +63,13 @@ public static class ContactEndpoints
             return TypedResults.Problem(statusCode: StatusCodes.Status503ServiceUnavailable, title: "Mesaj şu an alınamıyor.");
         }
 
+        var mail = new ContactMail(
+            Name: request.Name.Trim(),
+            Email: request.Email.Trim(),
+            Organization: Text.Clip(request.Organization, 200),
+            Subject: Topics.GetValueOrDefault(request.Topic ?? "genel", "Genel"),
+            Message: request.Message.Trim());
+
         await using var connection = await db.OpenConnectionAsync(ct);
         await connection.ExecuteAsync(new CommandDefinition(
             """
@@ -69,15 +78,19 @@ public static class ContactEndpoints
             """,
             new
             {
-                name = request.Name.Trim(),
-                email = request.Email.Trim(),
-                company = Text.Clip(request.Organization, 200),
-                subject = Topics.GetValueOrDefault(request.Topic ?? "genel", "Genel"),
-                message = request.Message.Trim(),
+                name = mail.Name,
+                email = mail.Email,
+                company = mail.Organization,
+                subject = mail.Subject,
+                message = mail.Message,
             },
             cancellationToken: ct));
 
         log.LogInformation("contact: mesaj kaydedildi");
+
+        // Kayıttan sonra, yanıttan önce: sunucusuz ortamda yanıt sonrası iş kesilebilir.
+        // Hata/zaman aşımı yutulur; mesaj zaten kayıtlı olduğundan form yine 202 döner (karar 0009).
+        await notifier.NotifyAsync(mail, ct);
         return TypedResults.Accepted((string?)null);
     }
 }

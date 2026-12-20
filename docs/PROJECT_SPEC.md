@@ -559,7 +559,8 @@ Sunucu tarafı işleyiş:
 
 **`POST /api/contact`** — iletişim formu
 - Doğrulama (.NET 10 yerleşik Minimal API validation), honeypot alanı, IP başına dakikada 3 istek.
-- Yanıt: `202 Accepted`. *(E-posta bildirimi Faz 6'da.)*
+- Yanıt: `202 Accepted`.
+- E-posta (Faz 6, karar 0009): kayıttan sonra yöneticiye bildirim (`Reply-To` = gönderen) ve gönderene sabit metinli otomatik yanıt, Gmail SMTP ile. Gönderim hatası formu bozmaz; SMTP ayarı yoksa e-posta gitmez.
 
 **`GET /api/health`** → `{ "status": "ok", "db": "ok" }`
 
@@ -660,6 +661,12 @@ SUPABASE_JWT_ISSUER=https://<ref>.supabase.co/auth/v1
 SUPABASE_JWT_AUDIENCE=authenticated
 ANALYTICS_STORE_BOTS=false
 ASPNETCORE_ENVIRONMENT=Production
+# İletişim e-postası (karar 0009) — SMTP_USERNAME/SMTP_PASSWORD yoksa kapalı
+SMTP_USERNAME=starkkod36@gmail.com
+SMTP_PASSWORD=<Gmail uygulama şifresi>
+CONTACT_NOTIFY_TO=starkkod36@gmail.com   # isteğe bağlı, varsayılan SMTP_USERNAME
+CONTACT_AUTOREPLY=true                  # isteğe bağlı
+# isteğe bağlı: SMTP_HOST=smtp.gmail.com, SMTP_PORT=587, MAIL_FROM, MAIL_FROM_NAME=Stark Kod
 ```
 
 ---
@@ -1015,7 +1022,7 @@ Commit: "chore: faz 5 - vercel dağıtımı ve yayın".
 - **FTF uygulamasına geçiş:** FTF'nin kendi web uygulaması yayına girince ürün sayfasına "Uygulamaya Giriş" bağlantısı ve ürün durumu rozeti (beta / yayında)
 - **Yeni ürünler:** `/urunler` altında yeni ürün sayfaları (`products.ts`'e kayıt + ürün sayfası şablonu)
 - **İngilizce dil desteği:** Angular i18n veya `@jsverse/transloco`, `/en/...` rotaları, `hreflang`
-- **İletişim formu e-posta bildirimi** (Resend / SMTP) ve otomatik yanıt
+- ~~**İletişim formu e-posta bildirimi** (Resend / SMTP) ve otomatik yanıt~~ — yapıldı (karar 0009, Gmail SMTP)
 - **Basit içerik yönetimi:** metinleri ve haberleri Supabase tablosundan okuyup build sırasında prerender etmek
 - **Blog / Haberler** bölümü
 - **Panel geliştirmeleri:** CSV dışa aktarma, haftalık özet e-postası, hedef/dönüşüm tanımları (ör. "iletişim formu gönderildi"), `analytics_daily` özet tablosu
