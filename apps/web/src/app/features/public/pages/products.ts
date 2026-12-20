@@ -86,7 +86,7 @@ import { PageHeader } from '../ui/page-header';
               </span>
             </div>
             <div class="flex items-center p-6 sm:p-10 lg:pl-0">
-              <sk-ftf-mockup class="w-full" view="skor" />
+              <sk-ftf-mockup class="w-full" view="kar" />
             </div>
           </article>
         }

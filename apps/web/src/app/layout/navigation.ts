@@ -21,7 +21,7 @@ export const MAIN_NAV: NavLink[] = [
         label: 'Farm Technology And Finance',
         path: '/urunler/farm-technology-and-finance',
         track: 'nav-products-ftf',
-        description: 'Tarımı teknoloji ve finansla buluşturan amiral ürünümüz.',
+        description: 'Çiftçiler için karar destek uygulaması; amiral ürünümüz.',
       },
       {
         label: 'Tüm ürünler',

@@ -189,21 +189,25 @@ import { LocationCard } from '../ui/location-card';
               <figure skReveal="fade-left" class="flex flex-col gap-3">
                 <sk-ftf-mockup view="panel" />
                 <figcaption class="text-center text-sm text-muted-foreground">
-                  FTF parsel panelinin temsili görünümü.
+                  FTF tarla ekranının temsili görünümü.
                 </figcaption>
               </figure>
             </div>
           </section>
 
-          <section aria-label="FTF modülleri" class="pb-20 sm:pb-28">
+          <section aria-label="FTF özellikleri" class="pb-20 sm:pb-28">
             <div skContainer class="flex flex-col gap-12">
               <sk-section-heading
                 skReveal
-                eyebrow="FTF modülleri"
-                title="Tek platform, dört temel yetenek"
-                description="FTF'nin modülleri birlikte veya ayrı ayrı kullanılabilecek şekilde tasarlanıyor."
+                eyebrow="FTF özellikleri"
+                title="Tek uygulama, altı temel özellik"
+                description="Hepsi aynı tarla kaydını kullanır: bilgi bir kez girilir, her kararda işe yarar."
               />
-              <ul skReveal revealStagger=":scope > li" class="grid gap-4 sm:grid-cols-2">
+              <ul
+                skReveal
+                revealStagger=":scope > li"
+                class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+              >
                 @for (m of modules; track m.id) {
                   <li
                     skSpotlight
@@ -236,7 +240,7 @@ import { LocationCard } from '../ui/location-card';
 
     @defer (on immediate; hydrate on idle) {
       <div>
-        <!-- 7. Tarladan Finansa -->
+        <!-- 7. Nasıl çalışır? -->
         <sk-ftf-flow />
 
         <!-- 8. Neden Stark Kod? -->

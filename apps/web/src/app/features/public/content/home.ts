@@ -60,6 +60,6 @@ export const HOME_METRICS: Metric[] = [
 ];
 
 export const HOME_CTA = {
-  title: "FTF'yi işletmeniz için konuşalım",
-  text: "Kooperatif, finans kurumu ya da tarım işletmesi olun; ihtiyacınızı dinleyip FTF'nin size nasıl uyacağını birlikte değerlendirelim.",
+  title: "FTF'yi tarlanız için konuşalım",
+  text: "İster üretim yapan bir çiftçi olun ister tarıma yeni başlıyor olun; ihtiyacınızı dinleyip FTF'yi size birlikte tanıtalım.",
 };

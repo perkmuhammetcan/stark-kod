@@ -15,7 +15,7 @@ import { ICONS } from '../../../shared/ui/icons';
 import { FTF_FLOW } from '../content/ftf';
 
 /**
- * "Tarladan Finansa" — FTF'nin 4 adımlı akışı (spec §8.1 madde 7).
+ * "Nasıl çalışır?" — FTF'nin 3 adımlı akışı (spec §8.1 madde 7, iş fikri belgesi §3).
  *
  * Varsayılan (JS kapalı, mobil, tablet, reduced-motion): kartlar alt alta / ızgara, statik.
  * Masaüstü (≥1024px) + hareket serbest: bölüm ScrollTrigger ile sabitlenir (pin), kart şeridi
@@ -37,13 +37,16 @@ import { FTF_FLOW } from '../content/ftf';
             <p class="text-sm font-semibold tracking-[0.12em] text-highlight uppercase">
               FTF nasıl çalışır?
             </p>
-            <h2 [id]="headingId()" class="text-display-lg text-balance">Tarladan Finansa</h2>
+            <h2 [id]="headingId()" class="text-display-lg text-balance">
+              Tarlayı tanı, izle, karar ver
+            </h2>
             <p class="text-lg/relaxed text-muted-foreground">
-              FTF, sahadan gelen veriyi adım adım üreticinin finansmana erişimine dönüştürür.
+              FTF tarladaki bilgiyi adım adım çiftçinin günlük kararlarına ve finansal planına
+              taşır.
             </p>
           </div>
           <!-- İlerleme: yalnızca sabitlenmiş (pin) modda anlamlı; dekoratif -->
-          <div aria-hidden="true" class="hidden w-56 flex-col gap-2 lg:flex">
+          <div aria-hidden="true" class="hidden w-72 flex-col gap-2 lg:flex">
             <div class="flex justify-between text-xs font-semibold text-muted-foreground">
               @for (step of steps; track step.id) {
                 <span>{{ step.label }}</span>
@@ -57,7 +60,7 @@ import { FTF_FLOW } from '../content/ftf';
 
         <ol
           #track
-          class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 [.is-pinned_&]:flex [.is-pinned_&]:w-max [.is-pinned_&]:gap-6"
+          class="grid gap-4 md:grid-cols-3 [.is-pinned_&]:flex [.is-pinned_&]:w-max [.is-pinned_&]:gap-6"
         >
           @for (step of steps; track step.id; let i = $index) {
             <li

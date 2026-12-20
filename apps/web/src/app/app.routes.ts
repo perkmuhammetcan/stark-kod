@@ -50,7 +50,7 @@ export const routes: Routes = [
     data: seo({
       path: '/urunler/farm-technology-and-finance',
       description:
-        "Farm Technology And Finance (FTF), Stark Kod'un geliştirdiği tarım teknolojisi ve finans yazılımı: IoT izleme, veri analitiği, üretici finansmanı ve tedarik zinciri finansmanı.",
+        "Farm Technology And Finance (FTF), Stark Kod'un geliştirdiği tarımda karar destek uygulaması: yapay zekâ asistanı, akıllı uyarılar, kâr paneli, ekim senaryoları ve uydu takibi.",
       jsonLd: [
         ftfJsonLd(),
         breadcrumbJsonLd([

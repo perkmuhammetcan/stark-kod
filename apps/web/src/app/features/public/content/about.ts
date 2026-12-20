@@ -6,7 +6,7 @@ export const ABOUT = {
   lead: 'Sahadaki gerçek sorunları, yıllarca kullanılacak yazılımlara dönüştürmek için kurulduk.',
   story: [
     "Stark Kod, Teknopark İstanbul'da kurulan bir yazılım girişimidir. Sektörlerin yıllardır kâğıt, tablo ve telefonla yürüttüğü süreçleri; sade, güvenilir ve ölçülebilir yazılımlara dönüştürmeyi hedefliyoruz.",
-    "İlk odağımız tarım. Üreticinin emeğini veriye, veriyi de finansmana erişime dönüştüren Farm Technology And Finance (FTF), Stark Kod'un geliştirdiği ilk üründür.",
+    "İlk odağımız tarım. Çiftçinin kararlarını tarladan gelen veriyle destekleyen Farm Technology And Finance (FTF), Stark Kod'un geliştirdiği ilk üründür.",
   ],
   mission:
     'Sektörlerin gerçek ihtiyaçlarından doğan, sahada test edilmiş ve uzun ömürlü yazılım ürünleri geliştirmek.',
@@ -54,7 +54,7 @@ export const ABOUT_TIMELINE: TimelineItem[] = [
   {
     when: 'Ar-Ge',
     title: "FTF'nin geliştirilmesi başladı",
-    text: 'Üreticiler ve finans kurumlarıyla yapılan görüşmeler ürünün ilk modüllerini şekillendirdi.',
+    text: 'Sahada çiftçilerin karşılaştığı sorunlar ürünün ilk özelliklerini şekillendirdi.',
   },
   {
     when: 'Yayın',

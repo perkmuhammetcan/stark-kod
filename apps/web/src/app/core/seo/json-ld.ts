@@ -45,7 +45,7 @@ export function ftfJsonLd(): object {
     applicationCategory: 'BusinessApplication',
     applicationSubCategory: 'Tarım teknolojisi ve finans',
     operatingSystem: 'Web',
-    description: FTF.valueProp,
+    description: `${FTF.tagline}.`,
     url: `${site()}/urunler/farm-technology-and-finance`,
     ...(FTF.appUrl ? { installUrl: FTF.appUrl } : {}),
     inLanguage: 'tr',

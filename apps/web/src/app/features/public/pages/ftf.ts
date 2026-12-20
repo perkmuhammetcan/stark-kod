@@ -14,9 +14,11 @@ import { SectionHeading } from '../../../shared/ui/section-heading';
 import {
   FTF,
   FTF_AUDIENCES,
+  FTF_DAY,
   FTF_FAQ,
   FTF_GALLERY,
   FTF_MODULES,
+  FTF_PRINCIPLES,
   FTF_PROBLEMS,
 } from '../content/ftf';
 import { CtaBand } from '../ui/cta-band';
@@ -24,7 +26,7 @@ import { FtfFlow } from '../ui/ftf-flow';
 import { FtfMockup } from '../ui/ftf-mockup';
 
 /**
- * FTF ürün sayfası — spec §8.2 (8 bölüm). Tüm sayfa data-brand="ftf" kapsamındadır.
+ * FTF ürün sayfası — spec §8.2; içerik iş fikri belgesinden (karar 0008). Tüm sayfa data-brand="ftf" kapsamındadır.
  * FTF bir şirket değil, Stark Kod'un ürünüdür: hero'da "Bir Stark Kod ürünü" ve şirket bağlantısı yer alır.
  * SSS yerel <details> ile: JS'siz çalışır, klavye ve ekran okuyucu desteği tarayıcıdan gelir.
  */
@@ -104,7 +106,7 @@ import { FtfMockup } from '../ui/ftf-mockup';
               </a>
             } @else {
               <a skButton variant="outline" size="lg" href="#moduller" data-track="ftf-cta-modules">
-                Modülleri Gör
+                Özellikleri Gör
               </a>
             }
           </div>
@@ -124,7 +126,7 @@ import { FtfMockup } from '../ui/ftf-mockup';
           <h2 id="problem" class="text-display-lg text-balance">Hangi problemi çözüyor?</h2>
         </div>
         <div class="grid gap-6 md:grid-cols-2">
-          @for (p of problems; track p.audience; let i = $index) {
+          @for (p of problems; track p.label; let i = $index) {
             <article
               skReveal
               [revealDelay]="i * 0.1"
@@ -132,7 +134,7 @@ import { FtfMockup } from '../ui/ftf-mockup';
             >
               <span skBadge variant="brand" class="self-start">
                 <svg [lucideIcon]="icons[p.icon]" />
-                {{ p.audience }}
+                {{ p.label }}
               </span>
               <h3 class="text-display-sm">{{ p.title }}</h3>
               <ul class="flex flex-col gap-3">
@@ -152,18 +154,18 @@ import { FtfMockup } from '../ui/ftf-mockup';
       </div>
     </section>
 
-    <!-- 3. Modüller (çapa menüsü) -->
+    <!-- 3. Özellikler (çapa menüsü) -->
     <section id="moduller" aria-labelledby="moduller-baslik" class="bg-surface py-20 sm:py-28">
       <div skContainer class="grid gap-12 lg:grid-cols-12">
         <div class="lg:col-span-4">
           <div class="flex flex-col gap-6 lg:sticky lg:top-[calc(var(--spacing-header)+2rem)]">
             <div class="flex flex-col gap-4">
               <p class="text-sm font-semibold tracking-[0.12em] text-highlight uppercase">
-                Modüller
+                Özellikler
               </p>
-              <h2 id="moduller-baslik" class="text-display-lg">FTF'nin yaklaşımı</h2>
+              <h2 id="moduller-baslik" class="text-display-lg">Tek kayıt, altı özellik</h2>
             </div>
-            <nav aria-label="Modüller">
+            <nav aria-label="Özellikler">
               <ul class="flex flex-col gap-1 border-l border-border">
                 @for (m of modules; track m.id) {
                   <li>
@@ -223,18 +225,70 @@ import { FtfMockup } from '../ui/ftf-mockup';
 
     @defer (on immediate; hydrate on idle) {
       <div>
-        <!-- 4. Tarladan Finansa -->
+        <!-- 4. Nasıl çalışır? -->
         <sk-ftf-flow headingId="ftf-akis" />
 
-        <!-- 5. Kimler için? -->
-        <section aria-label="Kimler için?" class="py-20 sm:py-28">
+        <!-- 5. Çiftçinin bir günü + yaklaşımımız -->
+        <section aria-labelledby="bir-gun" class="py-20 sm:py-28">
+          <div skContainer class="grid gap-12 lg:grid-cols-12">
+            <div class="flex flex-col gap-8 lg:col-span-7">
+              <div skReveal class="flex flex-col gap-4">
+                <p class="text-sm font-semibold tracking-[0.12em] text-highlight uppercase">
+                  Örnek kullanım
+                </p>
+                <h2 id="bir-gun" class="text-display-lg">Çiftçinin bir günü</h2>
+                <p class="text-lg/relaxed text-muted-foreground">
+                  Bütün adımlarda aynı tarla kaydı kullanılır: bilgi bir kez girilir, gün içindeki
+                  farklı kararlarda işe yarar.
+                </p>
+              </div>
+              <ol skReveal revealStagger=":scope > li" class="flex flex-col gap-4">
+                @for (d of day; track d.time) {
+                  <li class="flex items-start gap-4 rounded-2xl bg-accent/60 p-5 sm:p-6">
+                    <span
+                      class="grid size-11 shrink-0 place-items-center rounded-xl bg-card text-primary"
+                    >
+                      <svg [lucideIcon]="icons[d.icon]" class="size-5" />
+                    </span>
+                    <div class="flex flex-col gap-1">
+                      <h3 class="font-display text-lg font-bold">{{ d.time }}</h3>
+                      <p class="text-base/relaxed text-muted-foreground">{{ d.text }}</p>
+                    </div>
+                  </li>
+                }
+              </ol>
+            </div>
+            <aside
+              skReveal
+              aria-labelledby="yaklasim"
+              class="flex flex-col gap-6 self-start rounded-2xl bg-card p-8 shadow-sm ring-1 ring-foreground/[0.06] sm:p-10 lg:col-span-5"
+            >
+              <span skBadge variant="brand" class="self-start">
+                <svg [lucideIcon]="icons.shield" />
+                Yaklaşımımız
+              </span>
+              <h2 id="yaklasim" class="text-display-sm">Karar her zaman çiftçinin</h2>
+              <p class="text-base/relaxed text-muted-foreground">
+                Tarımda yanlış bir yönlendirmenin bedelini doğrudan çiftçi öder. Bu yüzden FTF kesin
+                hüküm vermez; seçenekleri ve dayandıkları varsayımları gösterir.
+              </p>
+              <ul class="flex flex-col gap-3">
+                @for (p of principles; track p) {
+                  <li class="flex items-start gap-3 text-base/relaxed">
+                    <svg [lucideIcon]="icons.check" class="mt-1 size-5 shrink-0 text-primary" />
+                    {{ p }}
+                  </li>
+                }
+              </ul>
+            </aside>
+          </div>
+        </section>
+
+        <!-- 6. Kimler için? -->
+        <section aria-label="Kimler için?" class="bg-surface py-20 sm:py-28">
           <div skContainer class="flex flex-col gap-12">
             <sk-section-heading skReveal eyebrow="Kimler için?" title="FTF'yi kimler kullanır?" />
-            <ul
-              skReveal
-              revealStagger=":scope > li"
-              class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
-            >
+            <ul skReveal revealStagger=":scope > li" class="grid gap-4 sm:grid-cols-2">
               @for (a of audiences; track a.title) {
                 <li class="flex flex-col gap-3 rounded-2xl bg-accent/60 p-6">
                   <svg [lucideIcon]="icons[a.icon]" class="size-7 text-primary" />
@@ -246,8 +300,8 @@ import { FtfMockup } from '../ui/ftf-mockup';
           </div>
         </section>
 
-        <!-- 6. Galeri -->
-        <section aria-label="Ekran görüntüleri" class="bg-surface py-20 sm:py-28">
+        <!-- 7. Galeri -->
+        <section aria-label="Ekran görüntüleri" class="py-20 sm:py-28">
           <div skContainer class="flex flex-col gap-12">
             <sk-section-heading
               skReveal
@@ -271,8 +325,8 @@ import { FtfMockup } from '../ui/ftf-mockup';
           </div>
         </section>
 
-        <!-- 7. SSS -->
-        <section aria-labelledby="sss" class="py-20 sm:py-28">
+        <!-- 8. SSS -->
+        <section aria-labelledby="sss" class="bg-surface py-20 sm:py-28">
           <div skContainer class="grid gap-12 lg:grid-cols-12">
             <div skReveal class="flex flex-col gap-4 lg:col-span-4">
               <p class="text-sm font-semibold tracking-[0.12em] text-highlight uppercase">SSS</p>
@@ -297,7 +351,7 @@ import { FtfMockup } from '../ui/ftf-mockup';
           </div>
         </section>
 
-        <!-- 8. Demo talebi -->
+        <!-- 9. Demo talebi -->
         <sk-cta-band
           title="FTF'yi sahada görün"
           text="Demo talebinizi iletin; ihtiyacınızı dinleyip size uygun bir tanıtım planlayalım."
@@ -316,5 +370,7 @@ export class FtfPage {
   protected readonly audiences = FTF_AUDIENCES;
   protected readonly gallery = FTF_GALLERY;
   protected readonly faq = FTF_FAQ;
+  protected readonly day = FTF_DAY;
+  protected readonly principles = FTF_PRINCIPLES;
   protected readonly icons = ICONS;
 }

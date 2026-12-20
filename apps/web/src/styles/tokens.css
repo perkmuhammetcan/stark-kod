@@ -62,6 +62,10 @@
   --color-ftf-wheat-500: #c9a24a;
   --color-ftf-wheat-600: #a8832d;
   --color-ftf-wheat-700: #7d6120;
+  /* FTF logosundan ölçülen renkler (public/brand/ftf/ftf-logo-original.jpg) */
+  --color-ftf-ink-900: #082746;
+  --color-ftf-leaf-600: #176945;
+  --color-ftf-gold-500: #b2924c;
 
   /* ── Durum renkleri ────────────────────────────────────────────── */
   --color-danger-50: #fdf0ee;
@@ -275,4 +279,16 @@
   --cta-hover: var(--color-ftf-wheat-400);
   --cta-foreground: var(--color-navy-800);
   --ring: var(--color-ftf-forest-300);
+}
+
+/* FTF logo renkleri: açık yüzeyde logonun kendi renkleri, koyu yüzeyde okunur tonlar. */
+:root {
+  --ftf-logo-ink: var(--color-ftf-ink-900);
+  --ftf-logo-leaf: var(--color-ftf-leaf-600);
+  --ftf-logo-gold: var(--color-ftf-gold-500);
+}
+.dark {
+  --ftf-logo-ink: var(--color-cream-50);
+  --ftf-logo-leaf: var(--color-ftf-forest-300);
+  --ftf-logo-gold: var(--color-ftf-wheat-400);
 }

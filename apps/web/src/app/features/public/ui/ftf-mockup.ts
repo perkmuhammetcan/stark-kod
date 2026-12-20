@@ -1,9 +1,10 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
-export type MockupView = 'panel' | 'skor' | 'hasat';
+export type MockupView = 'panel' | 'kar' | 'uyari' | 'uydu';
 
 /**
- * FTF arayüzünün TEMSİLİ çizimi (HTML/CSS). Gerçek ekran görüntüsü değildir ve gerçek veri içermez.
+ * FTF arayüzünün TEMSİLİ çizimi (HTML/CSS). Gerçek ekran görüntüsü değildir.
+ * Değerler iş fikri belgesindeki örneklerdir (Tarla #1, Kars, 85 dönüm buğday; 100 dönüm gider örneği).
  * TODO(STARK): FTF ekran görüntüleri gelince AVIF/WebP + NgOptimizedImage ile değiştirin.
  *
  * Ekran okuyuculardan gizlidir; çevresindeki <figure> açıklaması anlamı taşır.
@@ -12,7 +13,7 @@ export type MockupView = 'panel' | 'skor' | 'hasat';
 @Component({
   selector: 'sk-ftf-mockup',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'block', 'aria-hidden': 'true' },
+  host: { class: '@container block', 'aria-hidden': 'true' },
   template: `
     <div
       class="overflow-hidden rounded-2xl bg-card text-card-foreground shadow-xl ring-1 ring-foreground/10"
@@ -27,141 +28,130 @@ export type MockupView = 'panel' | 'skor' | 'hasat';
 
       <div class="grid grid-cols-[auto_1fr]">
         <!-- kenar menü -->
-        <div class="flex w-13 flex-col gap-2 border-r border-border bg-muted/60 p-3 sm:w-36">
+        <div class="flex w-13 flex-col gap-2 border-r border-border bg-muted/60 p-3 @md:w-36">
           <span
             class="mb-2 grid size-7 place-items-center rounded-md bg-primary font-display text-xs font-extrabold text-primary-foreground"
             >F</span
           >
           @for (item of menu; track item; let i = $index) {
             <span
-              class="flex h-7 items-center gap-2 rounded-md px-1.5 sm:px-2"
+              class="flex h-7 items-center gap-2 rounded-md px-1.5 @md:px-2"
               [class.bg-accent]="i === activeIndex()"
             >
               <span
                 class="size-3.5 shrink-0 rounded-sm"
                 [class]="i === activeIndex() ? 'bg-primary' : 'bg-foreground/20'"
               ></span>
-              <span class="hidden text-xs font-medium text-muted-foreground sm:block">{{
+              <span class="hidden truncate text-xs font-medium text-muted-foreground @md:block">{{
                 item
               }}</span>
             </span>
           }
         </div>
 
-        <div class="flex min-w-0 flex-col gap-3 p-4 sm:p-5">
+        <div class="flex min-w-0 flex-col gap-3 p-4 @md:p-5">
           @switch (view()) {
-            @case ('skor') {
+            @case ('kar') {
               <div class="flex items-center justify-between gap-3">
-                <span class="text-sm font-semibold">Risk skoru</span>
+                <span class="text-sm font-semibold">Kâr paneli · 100 dönüm buğday</span>
                 <span
-                  class="rounded-full bg-accent px-2 py-0.5 text-xs font-semibold text-accent-foreground"
+                  class="shrink-0 rounded-full bg-accent px-2 py-0.5 text-xs font-semibold text-accent-foreground"
                   >Örnek</span
                 >
               </div>
-              <div class="flex items-center gap-4 rounded-xl bg-muted p-4">
-                <svg viewBox="0 0 64 64" class="size-16 shrink-0 -rotate-90">
-                  <circle
-                    cx="32"
-                    cy="32"
-                    r="26"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="7"
-                    class="text-foreground/10"
-                  />
-                  <circle
-                    cx="32"
-                    cy="32"
-                    r="26"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="7"
-                    stroke-linecap="round"
-                    stroke-dasharray="163"
-                    stroke-dashoffset="44"
-                    class="text-primary"
-                  />
-                </svg>
-                <div class="flex flex-1 flex-col gap-2">
-                  @for (w of [80, 64, 48]; track w) {
+              <div class="flex flex-col gap-2 rounded-xl bg-muted p-3">
+                @for (c of costs; track c.label) {
+                  <div class="grid grid-cols-[4.5rem_1fr_auto] items-center gap-2 text-xs">
+                    <span class="text-muted-foreground">{{ c.label }}</span>
                     <span class="h-2 rounded-full bg-foreground/10"
-                      ><span class="block h-2 rounded-full bg-primary/70" [style.width.%]="w"></span
+                      ><span
+                        class="block h-2 rounded-full bg-primary"
+                        [style.width.%]="(c.amount / costs[0].amount) * 100"
+                      ></span
                     ></span>
-                  }
-                </div>
-              </div>
-              <div class="grid grid-cols-3 gap-2">
-                @for (k of ['Verim', 'İklim', 'Geçmiş']; track k) {
-                  <div class="rounded-lg border border-border p-2.5">
-                    <span class="block text-xs text-muted-foreground">{{ k }}</span>
-                    <span class="mt-1.5 block h-2 w-3/4 rounded-full bg-foreground/15"></span>
+                    <span class="font-medium tabular-nums">{{ c.text }}</span>
                   </div>
                 }
               </div>
+              <div class="flex items-center justify-between rounded-lg border border-border p-2.5">
+                <span class="text-xs text-muted-foreground">Toplam gider</span>
+                <span class="text-sm font-semibold tabular-nums">230.000 TL</span>
+              </div>
             }
-            @case ('hasat') {
-              <span class="text-sm font-semibold">Hasat ve teslimat</span>
-              @for (row of steps; track row.label; let i = $index) {
-                <div class="flex items-center gap-3 rounded-lg border border-border p-2.5">
+            @case ('uyari') {
+              <span class="text-sm font-semibold">Akıllı uyarılar</span>
+              @for (a of alerts; track a.title) {
+                <div class="flex items-start gap-3 rounded-lg border border-border p-2.5">
                   <span
-                    class="grid size-6 shrink-0 place-items-center rounded-full text-xs font-bold"
-                    [class]="
-                      i < 2
-                        ? 'bg-primary text-primary-foreground'
-                        : 'bg-muted text-muted-foreground'
-                    "
-                    >{{ i + 1 }}</span
-                  >
-                  <span class="text-xs font-medium">{{ row.label }}</span>
-                  <span
-                    class="ml-auto h-2 w-12 rounded-full"
-                    [class]="i < 2 ? 'bg-primary/60' : 'bg-foreground/10'"
+                    class="mt-1 size-2.5 shrink-0 rounded-full"
+                    [class]="a.level === 'risk' ? 'bg-destructive' : 'bg-cta'"
                   ></span>
+                  <span class="flex min-w-0 flex-col gap-0.5">
+                    <span class="text-xs font-semibold">{{ a.title }}</span>
+                    <span class="text-xs text-muted-foreground">{{ a.text }}</span>
+                  </span>
                 </div>
               }
             }
+            @case ('uydu') {
+              <div class="flex items-center justify-between gap-3">
+                <span class="text-sm font-semibold">Uydu takibi · Tarla #1</span>
+                <span
+                  class="shrink-0 rounded-full bg-accent px-2 py-0.5 text-xs font-semibold text-accent-foreground"
+                  >Örnek</span
+                >
+              </div>
+              <div class="grid grid-cols-6 gap-1 rounded-xl bg-muted p-2">
+                @for (z of zones; track $index) {
+                  <span
+                    class="aspect-square rounded-sm"
+                    [class]="z === 2 ? 'bg-destructive/80' : z === 1 ? 'bg-cta' : 'bg-primary/70'"
+                  ></span>
+                }
+              </div>
+              <div class="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                <span class="flex items-center gap-1.5"
+                  ><span class="size-2 rounded-sm bg-primary/70"></span>Normal</span
+                >
+                <span class="flex items-center gap-1.5"
+                  ><span class="size-2 rounded-sm bg-cta"></span>Dikkat</span
+                >
+                <span class="flex items-center gap-1.5"
+                  ><span class="size-2 rounded-sm bg-destructive/80"></span>İncelenmeli</span
+                >
+              </div>
+              <span class="text-xs font-medium">Kuzeydoğuda gelişim farklı.</span>
+            }
             @default {
               <div class="flex items-center justify-between gap-3">
-                <span class="text-sm font-semibold">Parsellerim</span>
+                <span class="text-sm font-semibold">Tarla #1 · Kars</span>
                 <span
-                  class="rounded-full bg-cta px-2 py-0.5 text-xs font-semibold text-cta-foreground"
-                  >Canlı</span
+                  class="shrink-0 rounded-full bg-accent px-2 py-0.5 text-xs font-semibold text-accent-foreground"
+                  >Örnek</span
                 >
               </div>
               <div class="grid grid-cols-3 gap-2">
-                @for (k of kpis; track k) {
+                @for (k of facts; track k.label) {
                   <div class="rounded-lg border border-border p-2.5">
-                    <span class="block text-xs text-muted-foreground">{{ k }}</span>
-                    <span class="mt-1.5 block h-3 w-2/3 rounded bg-foreground/20"></span>
+                    <span class="block text-xs text-muted-foreground">{{ k.label }}</span>
+                    <span class="mt-1 block text-sm font-semibold">{{ k.value }}</span>
                   </div>
                 }
               </div>
-              <div class="rounded-xl bg-muted p-3">
-                <svg
-                  viewBox="0 0 240 72"
-                  class="h-20 w-full text-primary"
-                  preserveAspectRatio="none"
+              <div class="flex items-start gap-3 rounded-xl bg-muted p-3">
+                <span class="mt-1 size-2.5 shrink-0 rounded-full bg-cta"></span>
+                <span class="text-xs/relaxed"
+                  >Yağış bekleniyor, sulamayı ertelemek değerlendirilebilir.</span
                 >
-                  <path
-                    d="M0 58 C30 52 40 30 70 34 S120 54 150 30 200 12 240 18"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2.5"
-                  />
-                  <path
-                    d="M0 58 C30 52 40 30 70 34 S120 54 150 30 200 12 240 18 V72 H0Z"
-                    fill="currentColor"
-                    opacity="0.12"
-                  />
-                </svg>
               </div>
-              <div class="flex flex-col gap-1.5">
-                @for (w of [92, 70]; track w) {
-                  <div class="flex items-center gap-2">
-                    <span class="size-2 rounded-full bg-cta"></span>
-                    <span class="h-2 rounded-full bg-foreground/15" [style.width.%]="w"></span>
-                  </div>
-                }
+              <div class="flex flex-col gap-2">
+                <span
+                  class="self-end rounded-xl rounded-br-sm bg-primary px-3 py-2 text-xs text-primary-foreground"
+                  >Buğdayım sararmaya başladı, neden olabilir?</span
+                >
+                <span class="self-start rounded-xl rounded-bl-sm bg-accent px-3 py-2 text-xs"
+                  >Olası nedenler ve sahada kontrol adımları…</span
+                >
               </div>
             }
           }
@@ -173,16 +163,35 @@ export type MockupView = 'panel' | 'skor' | 'hasat';
 export class FtfMockup {
   readonly view = input<MockupView>('panel');
 
-  protected readonly menu = ['Parseller', 'Analitik', 'Finansman', 'Hasat'];
-  protected readonly kpis = ['Toprak nemi', 'Sıcaklık', 'Uyarı'];
-  protected readonly steps = [
-    { label: 'Hasat kaydı' },
-    { label: 'Teslimat' },
-    { label: 'Fatura' },
-    { label: 'Finansman' },
+  protected readonly menu = ['Tarlam', 'Asistan', 'Uyarılar', 'Kâr', 'Ne ekmeliyim?', 'Uydu'];
+  protected readonly facts = [
+    { label: 'Alan', value: '85 dönüm' },
+    { label: 'Ürün', value: 'Buğday' },
+    { label: 'Ekim', value: '15 Ekim' },
+  ];
+  /** İş fikri belgesindeki örnek gider dağılımı (100 dönüm buğday). */
+  protected readonly costs = [
+    { label: 'Gübre', amount: 80000, text: '80.000' },
+    { label: 'Mazot', amount: 45000, text: '45.000' },
+    { label: 'Tohum', amount: 35000, text: '35.000' },
+    { label: 'İşçilik', amount: 25000, text: '25.000' },
+    { label: 'İlaç', amount: 20000, text: '20.000' },
+  ];
+  protected readonly alerts = [
+    { level: 'risk', title: 'Don riski', text: 'Gece sıcaklığı sıfırın altına düşebilir.' },
+    {
+      level: 'is',
+      title: 'Sulama',
+      text: 'Yağış bekleniyor, sulamayı ertelemek değerlendirilebilir.',
+    },
+    { level: 'is', title: 'İlaçlama', text: 'Rüzgâr nedeniyle bugün ilaçlama için uygun değil.' },
+  ];
+  /** 6×4 bölge: 0 normal, 1 dikkat, 2 incelenmeli (kuzeydoğu köşesi farklı). */
+  protected readonly zones = [
+    0, 0, 0, 1, 2, 2, 0, 0, 0, 0, 1, 2, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0,
   ];
 
   protected activeIndex(): number {
-    return { panel: 0, skor: 2, hasat: 3 }[this.view()];
+    return { panel: 0, uyari: 2, kar: 3, uydu: 5 }[this.view()];
   }
 }

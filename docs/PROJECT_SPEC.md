@@ -26,7 +26,7 @@
 | Ürün | **Farm Technology And Finance (FTF)** — Stark Kod'un geliştirdiği, tarım teknolojisi ile finansı birleştiren yazılım |
 | Konum | Teknopark İstanbul, Pendik / İstanbul |
 | Amaç | **Stark Kod'u** tanıtan ve amiral ürünü **FTF'yi** öne çıkaran **kurumsal, modern ve şık** bir web sitesi + Stark Kod'a özel **ziyaretçi analitiği paneli** |
-| Hedef kitle | FTF'nin olası kullanıcıları (çiftçiler, üretici kooperatifleri, tarım işletmeleri), finans kurumları, yatırımcılar, iş ortakları, olası çalışanlar |
+| Hedef kitle | FTF'nin kullanıcıları (üretim yapan çiftçiler ve tarıma yeni başlayacak çiftçi adayları), yatırımcılar, iş ortakları, olası çalışanlar |
 | Birincil dil | Türkçe (İngilizce sonraki bir fazda, bkz. §16 Faz 6) |
 
 > **Kimlik ayrımı — Claude Code bunu her yerde korumalı:**
@@ -59,7 +59,7 @@ Claude Code bu değerleri bilmiyor. Kod içinde `TODO(STARK):` etiketiyle yer tu
 | `COMPANY_PHONE`, `COMPANY_EMAIL` | Stark Kod iletişim bilgileri | `TODO` |
 | `DOMAIN` | Stark Kod alan adı (ör. `starkkod.com`) | Şimdilik Vercel alan adı (`*.vercel.app`); özel alan adı ileride |
 | Stark Kod logosu | ✅ **Teslim edildi** (kurt amblemi + "STARK KOD" yazısı). SVG sürümleri hazır, bkz. §7.6 | `apps/web/public/brand/stark-kod/` |
-| FTF ürün logosu | Varsa SVG ürün logosu | `apps/web/public/brand/ftf/` |
+| FTF ürün logosu | Orijinal: `ftf-logo-original.jpg`; yeniden çizilmiş SVG işaret: `ftf-mark.svg` (karar 0008) | `apps/web/public/brand/ftf/` |
 | FTF ürün bilgisi | FTF'nin modülleri, kimlere hitap ettiği, durumu (beta / yayında / yakında), demo veya giriş bağlantısı | Web uygulaması yayında: https://farmtechnologyandfinance.vercel.app/ · mobil uygulama geliştiriliyor |
 | Stark Kod hizmetleri | Ürün dışında yazılım hizmeti sunuluyorsa (ör. özel yazılım geliştirme) | Yoksa bu bölüm hiç eklenmez |
 | Ekip | Kurucular, unvanlar, fotoğraflar (isteğe bağlı) | `TODO` |
@@ -271,7 +271,7 @@ stark-kod/
 |---|---|
 | **ui-ux-pro-max** | Faz 1'de tasarım sistemini (renk, tipografi, boşluk, bileşen durumları) üretmek ve her fazda UX/a11y kontrolü |
 | **21st.dev (21st MCP)** | Navbar, hero düzeni, özellik grid'i, istatistik bandı, iletişim bölümü, footer, panel KPI kartları için referans bulmak, ardından Angular'a port etmek |
-| **GSAP** | Hero metin girişi (SplitText), bölüm girişleri (ScrollTrigger), FTF'nin "Tarladan Finansa" pinlenmiş hikâye bölümü, sayaçlar |
+| **GSAP** | Hero metin girişi (SplitText), bölüm girişleri (ScrollTrigger), FTF'nin "Nasıl çalışır?" pinlenmiş hikâye bölümü, sayaçlar |
 | **Lenis** | Kamuya açık sayfalarda global akıcı kaydırma (panelde **kapalı**) |
 | **React Bits (port)** | Aşağıdaki aday liste |
 
@@ -336,15 +336,17 @@ Menü: **Ana Sayfa · Hakkımızda · Ürünlerimiz (açılır: FTF) · İletiş
 3. **Güven bandı:** "Teknopark İstanbul'da" rozeti + destekçi/iş ortağı logoları (LogoLoop).
 4. **Biz kimiz (kısa):** Stark Kod hakkında 2–3 cümle + "Hakkımızda" bağlantısı.
 5. **Amiral ürün vitrini — FTF** (`data-brand="ftf"`): FTF logosu, "Bir Stark Kod ürünü" etiketi, tek cümlelik değer önerisi, ürün ekran görüntüsü/mockup'ı ve "Ürünü İncele" butonu.
-6. **FTF modülleri:** 4 SpotlightCard. *(Örnek içerik, FTF'nin gerçek modülleriyle değiştirilecek)*
-   - Akıllı Tarım & IoT İzleme
-   - Tarımsal Veri Analitiği
-   - Üretici Finansmanı & Kredi Skorlama
-   - Hasat ve Tedarik Zinciri Finansmanı
-7. **"Tarladan Finansa" — FTF nasıl çalışır?:** ScrollTrigger ile pinlenmiş, yatay ilerleyen 4 adım: *Toprak → Veri → Finansman → Büyüme*. Masaüstünde yatay kaydırma, mobilde dikey kart dizisi.
+6. **FTF özellikleri:** 6 SpotlightCard (iş fikri belgesi, karar 0008):
+   - Tarla Ekle (başlangıç kaydı)
+   - Yapay zekâ tarım asistanı
+   - Akıllı uyarılar
+   - Kâr paneli
+   - "Ne ekmeliyim?"
+   - Uydu ile tarla takibi
+7. **FTF nasıl çalışır?:** ScrollTrigger ile pinlenmiş, yatay ilerleyen 3 adım: *Tarlayı tanı → Durumu izle → Seçenekleri gör*. Masaüstünde yatay kaydırma, mobilde dikey kart dizisi.
 8. **Neden Stark Kod?:** 3–4 ilke (ör. yerli geliştirme, güvenlik, sahada test edilmiş ürün, Teknopark Ar-Ge ekosistemi) + CountUp ile 3–4 metrik (örnek değerler `TODO(STARK)` olarak işaretlenir).
 9. **Konum önizlemesi:** küçük konum kartı + "Yol tarifi al".
-10. **CTA bandı:** "FTF'yi işletmeniz için konuşalım" + iletişim butonu.
+10. **CTA bandı:** "FTF'yi tarlanız için konuşalım" + iletişim butonu.
 11. **Footer:** Stark Kod logosu, kısa açıklama, menü, Ürünler (FTF), iletişim, sosyal medya, KVKK/Gizlilik bağlantıları, "© yıl Stark Kod".
 
 ### 8.2 Diğer sayfalar
@@ -352,13 +354,14 @@ Menü: **Ana Sayfa · Hakkımızda · Ürünlerimiz (açılır: FTF) · İletiş
 - **Ürünlerimiz (`/urunler`):** ürün kartları ızgarası. Bugün tek kart var: FTF. Tasarım, tek kartla da boş görünmeyecek şekilde kurulur (büyük öne çıkan kart + "Yakında yeni ürünler" notu). Ürün verisi `features/public/content/products.ts` dosyasından gelir; yeni ürün eklemek tek bir kayıt eklemek kadar kolay olmalı.
 - **FTF ürün sayfası (`/urunler/farm-technology-and-finance`, `data-brand="ftf"`):**
   1. Ürün hero'su: FTF logosu, "Bir Stark Kod ürünü", değer önerisi, CTA'lar ("Demo Talep Et", varsa "Uygulamaya Giriş")
-  2. Hangi problemi çözüyor? (çiftçi ve finans kurumu bakış açıları)
-  3. Modüller: her biri için problem → FTF'nin yaklaşımı → fayda; aralarında çapa (anchor) menü
-  4. "Tarladan Finansa" akışı (ana sayfadakinin ayrıntılı hâli)
-  5. Kimler için? (çiftçi, kooperatif, finans kurumu, tarım işletmesi)
-  6. Ekran görüntüleri / mockup galerisi
-  7. SSS
-  8. Demo talep formu → iletişim formuna `konu = "FTF Demo Talebi"` ile yönlendirir
+  2. Hangi problemi çözüyor? (birbirine bağlı kararlar ve belirsiz sonuçlar)
+  3. Özellikler: her biri için problem → FTF'nin yaklaşımı → fayda; aralarında çapa (anchor) menü
+  4. "Nasıl çalışır?" akışı (ana sayfadakinin aynısı)
+  5. Çiftçinin bir günü (sabah / öğlen / akşam) + "Yaklaşımımız: karar her zaman çiftçinin"
+  6. Kimler için? (çiftçiler, çiftçi adayları)
+  7. Ekran görüntüleri / mockup galerisi (kâr paneli, akıllı uyarılar, uydu takibi)
+  8. SSS
+  9. Demo talep formu → iletişim formuna `konu = "FTF Demo Talebi"` ile yönlendirir
 - **İletişim:** iletişim formu (ad, e-posta, kurum, konu [Genel / FTF Demo Talebi / İş Birliği / Kariyer], mesaj, KVKK onay kutusu), Stark Kod adres/telefon/e-posta kartı, **tam genişlik konum bandı** (§9), "Google Haritalar'da yol tarifi al" butonu.
 
 ### 8.3 SEO
@@ -808,7 +811,7 @@ Bitince: npm run build ile prerender'ın geçtiğini göster, 21st check aracın
 
 **Kapsam**
 - Ana sayfa (§8.1, 11 bölüm), Hakkımızda, Ürünlerimiz, FTF ürün sayfası, İletişim, KVKK, Gizlilik, 404
-- FTF'nin "Tarladan Finansa" pinlenmiş ScrollTrigger hikâyesi (masaüstünde yatay, mobilde dikey)
+- FTF'nin "Nasıl çalışır?" pinlenmiş ScrollTrigger hikâyesi (masaüstünde yatay, mobilde dikey)
 - Konum (§9): statik konum kartı ve yol tarifi butonu (karar 0004; ilk sürümde Google Maps vardı)
 - İletişim formu arayüzü: Angular Signal Forms ile doğrulama, honeypot, konu seçimi. FTF sayfasındaki "Demo Talep Et" butonu formu `FTF Demo Talebi` konusuyla açar. Gönderim Faz 3'te bağlanacak; şimdilik mock servis.
 - `SeoService`, JSON-LD (Stark Kod için Organization + LocalBusiness; FTF sayfasında SoftwareApplication), sitemap.xml, robots.txt, OG görseli
