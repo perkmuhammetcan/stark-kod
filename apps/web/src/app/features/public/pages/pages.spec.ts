@@ -25,11 +25,6 @@ describe('Kamuya açık sayfalar', () => {
         { provide: ContactService, useValue: { send: async (m: unknown) => void sent.push(m) } },
       ],
     });
-    // jsdom'da IntersectionObserver yok (harita yer tutucusu kullanır).
-    globalThis.IntersectionObserver ??= class {
-      observe = () => undefined;
-      disconnect = () => undefined;
-    } as unknown as typeof IntersectionObserver;
   });
 
   it('FTF bir Stark Kod ürünü olarak sunulur, şirket gibi anlatılmaz', async () => {

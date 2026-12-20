@@ -116,6 +116,19 @@ const isTopic = (v: string | undefined): v is ContactTopic =>
                 {{ company.phone }}
               </a>
             }
+            @for (s of company.socials; track s.href) {
+              <a
+                [href]="s.href"
+                target="_blank"
+                rel="noopener me"
+                [attr.data-track]="'contact-social-' + s.label.toLowerCase()"
+                class="flex items-center gap-3 hover:text-foreground"
+              >
+                <svg [lucideIcon]="icons.external" class="size-5 shrink-0 text-primary" />
+                {{ s.label }}
+                <span class="sr-only">(yeni sekmede açılır)</span>
+              </a>
+            }
           </address>
           <p class="text-sm text-muted-foreground">
             Kişisel verileriniz

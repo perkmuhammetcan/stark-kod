@@ -56,11 +56,10 @@ export const ABOUT_TIMELINE: TimelineItem[] = [
     title: "FTF'nin geliştirilmesi başladı",
     text: 'Üreticiler ve finans kurumlarıyla yapılan görüşmeler ürünün ilk modüllerini şekillendirdi.',
   },
-  // TODO(STARK): pilot uygulamaların kapsamı ve tarihi
   {
-    when: 'Pilot',
-    title: 'Sahada ilk denemeler',
-    text: "FTF'nin modüllerini üreticiler ve kurumlarla sahada deneyerek olgunlaştırıyoruz.",
+    when: 'Yayın',
+    title: 'FTF web uygulaması yayında',
+    text: "FTF'nin web uygulaması kullanıma açıldı; mobil uygulaması geliştiriliyor.",
   },
   {
     when: 'Sırada',

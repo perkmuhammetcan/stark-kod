@@ -1,9 +1,8 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { LucideDynamicIcon } from '@lucide/angular';
 
-import { environment } from '../../../../environments/environment';
 import { ICONS } from '../../../shared/ui/icons';
-import { COMPANY, directionsUrl } from '../content/company';
+import { COMPANY, DIRECTIONS_URL } from '../content/company';
 
 /**
  * Statik konum görseli + adres + yol tarifi. Ana sayfadaki konum önizlemesi (spec §8.1 madde 9)
@@ -120,5 +119,5 @@ export class LocationCard {
   readonly headingId = input('konum');
   protected readonly company = COMPANY;
   protected readonly icons = ICONS;
-  protected readonly directions = directionsUrl(environment.companyLat, environment.companyLng);
+  protected readonly directions = DIRECTIONS_URL;
 }

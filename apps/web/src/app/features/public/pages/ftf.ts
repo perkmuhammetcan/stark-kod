@@ -89,9 +89,18 @@ import { FtfMockup } from '../ui/ftf-mockup';
               <svg [lucideIcon]="icons.arrowRight" />
             </a>
             @if (ftf.appUrl) {
-              <a skButton variant="outline" size="lg" [href]="ftf.appUrl" data-track="ftf-cta-app">
+              <a
+                skButton
+                variant="outline"
+                size="lg"
+                [href]="ftf.appUrl"
+                target="_blank"
+                rel="noopener"
+                data-track="ftf-cta-app"
+              >
                 Uygulamaya Giriş
                 <svg [lucideIcon]="icons.external" />
+                <span class="sr-only">(FTF web uygulaması, yeni sekmede açılır)</span>
               </a>
             } @else {
               <a skButton variant="outline" size="lg" href="#moduller" data-track="ftf-cta-modules">

@@ -38,7 +38,7 @@
 ### 1.1 Temel gereksinimler
 
 - **R1 — Kurumsal site:** Stark Kod'u ve ürünü FTF'yi anlatan, kurumsal, modern ve şık bir tasarım. Akıcı kaydırma (Lenis), sinematik ama ölçülü animasyonlar (GSAP), etkileyici görsel efektler (React Bits'ten uyarlanmış).
-- **R2 — Google Maps:** Stark Kod'un Teknopark İstanbul'daki ofis konumu harita üzerinde, özel işaretçi ve markaya uygun harita stiliyle gösterilecek.
+- **R2 — Konum:** Stark Kod'un Teknopark İstanbul'daki konumu dekoratif bir konum kartı ve Google Haritalar yol tarifi bağlantısıyla gösterilecek (gömülü harita yok, karar 0004).
 - **R3 — Analitik paneli (dashboard):** Yalnızca Stark Kod yöneticilerinin girebildiği bir panelde şunlar görülecek:
   - Sitenin **kaç kez tıklandığı** (toplam ve öğe bazında tıklama sayısı)
   - Siteye **giren** kişi sayısı (oturum başlangıcı, tekil ziyaretçi)
@@ -56,12 +56,11 @@ Claude Code bu değerleri bilmiyor. Kod içinde `TODO(STARK):` etiketiyle yer tu
 |---|---|---|
 | `COMPANY_LEGAL_NAME` | Stark Kod'un ticari unvanı (ör. "Stark Kod Yazılım A.Ş.") | `TODO` |
 | `COMPANY_ADDRESS` | Stark Kod'un Teknopark içindeki tam adresi (blok/kat/no) | `Sanayi Mah. Teknopark Bulvarı No:1/__ 34906 Pendik/İstanbul` |
-| `COMPANY_LAT` / `COMPANY_LNG` | Haritadaki pin koordinatı | `TODO` (Google Maps'te binanın üstüne sağ tıklayıp koordinatı kopyala) |
 | `COMPANY_PHONE`, `COMPANY_EMAIL` | Stark Kod iletişim bilgileri | `TODO` |
-| `DOMAIN` | Stark Kod alan adı (ör. `starkkod.com`) | `TODO` |
+| `DOMAIN` | Stark Kod alan adı (ör. `starkkod.com`) | Şimdilik Vercel alan adı (`*.vercel.app`); özel alan adı ileride |
 | Stark Kod logosu | ✅ **Teslim edildi** (kurt amblemi + "STARK KOD" yazısı). SVG sürümleri hazır, bkz. §7.6 | `apps/web/public/brand/stark-kod/` |
 | FTF ürün logosu | Varsa SVG ürün logosu | `apps/web/public/brand/ftf/` |
-| FTF ürün bilgisi | FTF'nin modülleri, kimlere hitap ettiği, durumu (beta / yayında / yakında), demo veya giriş bağlantısı | §8'deki örnek metinleri değiştir |
+| FTF ürün bilgisi | FTF'nin modülleri, kimlere hitap ettiği, durumu (beta / yayında / yakında), demo veya giriş bağlantısı | Web uygulaması yayında: https://farmtechnologyandfinance.vercel.app/ · mobil uygulama geliştiriliyor |
 | Stark Kod hizmetleri | Ürün dışında yazılım hizmeti sunuluyorsa (ör. özel yazılım geliştirme) | Yoksa bu bölüm hiç eklenmez |
 | Ekip | Kurucular, unvanlar, fotoğraflar (isteğe bağlı) | `TODO` |
 | Sosyal medya | LinkedIn, X, Instagram bağlantıları | `TODO` |
@@ -79,7 +78,7 @@ Claude Code bu değerleri bilmiyor. Kod içinde `TODO(STARK):` etiketiyle yer tu
 | Görsel efektler | **React Bits** bileşenleri → **Angular'a port edilmiş** hâlleri | Bkz. §4.1 |
 | Bileşen ilhamı | **21st.dev** (21st MCP) | React kodu referans alınır, Angular'a çevrilir |
 | UX zekâsı | **ui-ux-pro-max** skill | Tasarım sistemi, renk, tipografi, UX kuralları |
-| Harita | **@angular/google-maps** (Maps JavaScript API, Advanced Markers, Map ID) | |
+| Konum | Statik konum kartı + Google Haritalar yol tarifi bağlantısı (karar 0004) | |
 | Grafikler (panel) | **Apache ECharts** + `ngx-echarts` | |
 | Backend | **.NET 10** (LTS), ASP.NET Core **Minimal API** | |
 | Veri erişimi | **Npgsql + Dapper** | Şemanın tek kaynağı Supabase SQL migration'ları |
@@ -343,7 +342,7 @@ Menü: **Ana Sayfa · Hakkımızda · Ürünlerimiz (açılır: FTF) · İletiş
    - Hasat ve Tedarik Zinciri Finansmanı
 7. **"Tarladan Finansa" — FTF nasıl çalışır?:** ScrollTrigger ile pinlenmiş, yatay ilerleyen 4 adım: *Toprak → Veri → Finansman → Büyüme*. Masaüstünde yatay kaydırma, mobilde dikey kart dizisi.
 8. **Neden Stark Kod?:** 3–4 ilke (ör. yerli geliştirme, güvenlik, sahada test edilmiş ürün, Teknopark Ar-Ge ekosistemi) + CountUp ile 3–4 metrik (örnek değerler `TODO(STARK)` olarak işaretlenir).
-9. **Konum önizlemesi:** küçük harita kartı + "Yol tarifi al".
+9. **Konum önizlemesi:** küçük konum kartı + "Yol tarifi al".
 10. **CTA bandı:** "FTF'yi işletmeniz için konuşalım" + iletişim butonu.
 11. **Footer:** Stark Kod logosu, kısa açıklama, menü, Ürünler (FTF), iletişim, sosyal medya, KVKK/Gizlilik bağlantıları, "© yıl Stark Kod".
 
@@ -359,7 +358,7 @@ Menü: **Ana Sayfa · Hakkımızda · Ürünlerimiz (açılır: FTF) · İletiş
   6. Ekran görüntüleri / mockup galerisi
   7. SSS
   8. Demo talep formu → iletişim formuna `konu = "FTF Demo Talebi"` ile yönlendirir
-- **İletişim:** iletişim formu (ad, e-posta, kurum, konu [Genel / FTF Demo Talebi / İş Birliği / Kariyer], mesaj, KVKK onay kutusu), Stark Kod adres/telefon/e-posta kartı, **tam genişlik Google Maps** (§9), "Google Maps'te yol tarifi al" butonu.
+- **İletişim:** iletişim formu (ad, e-posta, kurum, konu [Genel / FTF Demo Talebi / İş Birliği / Kariyer], mesaj, KVKK onay kutusu), Stark Kod adres/telefon/e-posta kartı, **tam genişlik konum bandı** (§9), "Google Haritalar'da yol tarifi al" butonu.
 
 ### 8.3 SEO
 - Her sayfada benzersiz `title`, `description`, canonical, Open Graph ve Twitter kartı (Angular `Meta`/`Title` servisleri, merkezî bir `SeoService`). Başlık kalıbı: `Sayfa Adı | Stark Kod`; FTF sayfasında `Farm Technology And Finance (FTF) | Stark Kod`.
@@ -369,16 +368,14 @@ Menü: **Ana Sayfa · Hakkımızda · Ürünlerimiz (açılır: FTF) · İletiş
 
 ---
 
-## 9. Google Maps
+## 9. Konum (Google Maps yerine statik kart)
 
-- Paket: `@angular/google-maps` (`<google-map>`, `<map-advanced-marker>`).
-- API anahtarı **yalnızca HTTP referrer ile kısıtlanır** (`https://DOMAIN/*`, `https://*.vercel.app/*`, `http://localhost:4200/*`). Yalnızca *Maps JavaScript API* etkin olur.
-- Markaya uygun koyu/açık stil için Google Cloud Console'da **Map ID** (bulut tabanlı stil) oluşturulur. Advanced Marker'lar Map ID gerektirir.
-- Özel işaretçi: krem daire içinde mavi kurt amblemi (`stark-kod-mark.svg`, §7.6). Tıklanınca bilgi kartı açılır (Stark Kod, adres, "Yol tarifi al" bağlantısı: `https://www.google.com/maps/dir/?api=1&destination=LAT,LNG`).
-- Merkez: `COMPANY_LAT/LNG` (§2). Zoom 15. Kaydırma yakalanmasın diye `gestureHandling: 'cooperative'`.
-- **Performans:** Harita script'i yalnızca harita görünüme girince (IntersectionObserver) yüklenir. O ana kadar statik bir yer tutucu görsel gösterilir.
-- **Lenis uyumu:** harita konteynerine `data-lenis-prevent` eklenir.
-- Adres: *Sanayi Mah. Teknopark Bulvarı No:1, 34906 Pendik/İstanbul* (blok/kat bilgisi §2'den).
+> **Karar (2026-12-20, 0004):** Gömülü Google haritası kullanılmaz. Yalnızca Teknopark İstanbul'un konumu gösterilir; ofis koordinatı, API anahtarı ve Map ID gerekmez.
+
+- Dekoratif konum çizimi (`sk-location-art`, kurt amblemli pin, `aria-hidden`) + adres metni.
+- "Yol tarifi al" bağlantısı: `https://www.google.com/maps/dir/?api=1&destination=Teknopark İstanbul, <adres>` (yeni sekmede).
+- Üçüncü taraf script veya çerez yüklenmez; KVKK bandındaki "Bu site çerez kullanmaz" ifadesi geçerli kalır.
+- Adres: *Sanayi Mah. Teknopark Bulvarı No:1, 34906 Pendik/İstanbul* (Teknopark İstanbul genel adresi; blok/kat gösterilmez).
 
 ---
 
@@ -616,9 +613,9 @@ Ortak sorgu parametreleri: `from`, `to` (ISO tarih, Europe/Istanbul), `interval`
 ## 14. Kalite gereksinimleri
 
 ### 14.1 Güvenlik
-- Gizli anahtarlar **asla** frontend'e ya da repoya girmez. Frontend'de yalnızca: Supabase URL + publishable/anon key, Google Maps tarayıcı anahtarı, Map ID.
+- Gizli anahtarlar **asla** frontend'e ya da repoya girmez. Frontend'de yalnızca: Supabase URL + publishable/anon key.
 - `.env*` dosyaları `.gitignore`'da. Her uygulamada `.env.example` bulunur.
-- Güvenlik başlıkları (`vercel.json` ile): CSP (Google Maps ve Supabase alan adlarına izinli), `X-Content-Type-Options`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, HSTS.
+- Güvenlik başlıkları (`vercel.json` ile): CSP (Supabase alan adına izinli), `X-Content-Type-Options`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, HSTS.
 - API'de giriş doğrulama, gövde boyutu sınırı, rate limit. Admin uç noktalarında JWT + policy.
 - Supabase advisors (güvenlik ve performans) uyarısı kalmamalı.
 
@@ -631,7 +628,7 @@ Ortak sorgu parametreleri: `from`, `to` (ISO tarih, Europe/Istanbul), `interval`
 ### 14.3 Performans hedefleri (mobil, Lighthouse)
 - Performance ≥ 90, Accessibility ≥ 95, Best Practices ≥ 95, SEO = 100.
 - LCP < 2.5 sn, CLS < 0.1, INP < 200 ms.
-- GSAP eklentileri, WebGL efektleri ve Google Maps **tembel yüklenir** (`@defer` blokları + dinamik import).
+- GSAP eklentileri ve WebGL efektleri **tembel yüklenir** (`@defer` blokları + dinamik import).
 - Görseller `NgOptimizedImage`, AVIF/WebP formatında.
 
 ### 14.4 Erişilebilirlik (WCAG 2.1 AA)
@@ -648,8 +645,6 @@ Ortak sorgu parametreleri: `from`, `to` (ISO tarih, Europe/Istanbul), `interval`
 ```
 SUPABASE_URL=https://<ref>.supabase.co
 SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
-GOOGLE_MAPS_API_KEY=...            # referrer kısıtlı tarayıcı anahtarı
-GOOGLE_MAPS_MAP_ID=...
 SITE_URL=https://DOMAIN
 ```
 
@@ -671,7 +666,7 @@ ASPNETCORE_ENVIRONMENT=Production
 
 **Hesaplar ve anahtarlar**
 - [ ] **Supabase:** yeni proje oluştur (bölge: `eu-central-1` Frankfurt, Türkiye'ye yakın). Project ref, publishable key ve veritabanı şifresini not al.
-- [ ] **Google Cloud:** proje oluştur, *Maps JavaScript API*'yi etkinleştir, referrer kısıtlı API anahtarı ve bir **Map ID** oluştur. Faturalandırma hesabı tanımlanmalı (aylık ücretsiz kotası var).
+- [x] ~~**Google Cloud:** Maps API anahtarı ve Map ID~~ — gerekmiyor (karar 0004).
 - [ ] **Vercel:** hesap/takım. GitHub reposunu bağlamaya hazır ol.
 - [ ] **GitHub:** boş `stark-kod` reposu.
 - [ ] **21st.dev:** https://21st.dev/mcp adresinden API anahtarı al.
@@ -813,7 +808,7 @@ Bitince: npm run build ile prerender'ın geçtiğini göster, 21st check aracın
 **Kapsam**
 - Ana sayfa (§8.1, 11 bölüm), Hakkımızda, Ürünlerimiz, FTF ürün sayfası, İletişim, KVKK, Gizlilik, 404
 - FTF'nin "Tarladan Finansa" pinlenmiş ScrollTrigger hikâyesi (masaüstünde yatay, mobilde dikey)
-- Google Maps (§9): tembel yükleme, Map ID, özel Advanced Marker, bilgi kartı, yol tarifi butonu
+- Konum (§9): statik konum kartı ve yol tarifi butonu (karar 0004; ilk sürümde Google Maps vardı)
 - İletişim formu arayüzü: Angular Signal Forms ile doğrulama, honeypot, konu seçimi. FTF sayfasındaki "Demo Talep Et" butonu formu `FTF Demo Talebi` konusuyla açar. Gönderim Faz 3'te bağlanacak; şimdilik mock servis.
 - `SeoService`, JSON-LD (Stark Kod için Organization + LocalBusiness; FTF sayfasında SoftwareApplication), sitemap.xml, robots.txt, OG görseli
 - İçerik tek bir yerden yönetilsin: `features/public/content/*.ts` (`company.ts`, `products.ts`, `ftf.ts` …). Bu yapı ileride CMS'e geçişi kolaylaştırır. Tüm yer tutucular `TODO(STARK):` ile işaretli.
@@ -822,7 +817,7 @@ Bitince: npm run build ile prerender'ın geçtiğini göster, 21st check aracın
 **Kabul kriterleri**
 - [ ] Her sayfada kimlik doğru: site Stark Kod'a ait, FTF "Bir Stark Kod ürünü" olarak sunuluyor (§1 kimlik ayrımı)
 - [ ] Tüm sayfalar prerender ediliyor ve JavaScript kapalıyken de içerik görünüyor
-- [ ] Harita yalnızca görünüme girince yükleniyor, pin doğru konumda, `data-lenis-prevent` var
+- [x] Konum kartı ve Teknopark İstanbul yol tarifi bağlantısı var; üçüncü taraf script yüklenmiyor (karar 0004)
 - [ ] Mobil (375px), tablet (768px) ve masaüstü (1440px) düzenleri kusursuz
 - [ ] Klavye ile tüm site gezilebiliyor
 - [ ] Lighthouse (mobil, yerel prod build): Performans ≥ 90, Erişilebilirlik ≥ 95, SEO = 100
@@ -970,7 +965,6 @@ paneli doldur. Playwright ile giriş akışını ve panelin ekran görüntüleri
 - `apps/web/vercel.json`: `/api/:path*` → API projesine rewrite, panel için SPA fallback (`/panel/:path*` → CSR index dosyası), güvenlik başlıkları (§14.1), statik varlıklar için uzun süreli önbellek. Vercel projesi: `stark-kod-web`, root `apps/web`.
 - Ortam değişkenleri (§15): Production + Preview ayrımı
 - Alan adı bağlama, HTTPS, `www` → kök yönlendirmesi
-- Google Maps anahtarının referrer listesine prod ve preview alan adlarının eklenmesi
 - Supabase Auth: Site URL ve Redirect URL'lerinin prod alan adına göre ayarlanması
 - Playwright E2E testlerinin CI'da preview URL'ine karşı çalışması
 - Yayın öncesi kontrol listesi: Lighthouse, a11y, güvenlik başlıkları (securityheaders.com), 404, sitemap, OG önizlemesi, KVKK metinleri, tüm `TODO(STARK)` işaretlerinin kapatılması
@@ -991,12 +985,12 @@ docs/PROJECT_SPEC.md dosyasını oku; özellikle §4.2, §4.3, §14 ve §15. Şi
    Dockerfile.vercel ile container yapılandırmasını birebir uygula (iki aşamalı build, .NET 10 SDK →
    aspnet runtime, PORT'a bağlanma, dosya sistemine yazmama). Yerelde docker build ile doğrula.
 2. apps/web/vercel.json: /api/:path* rewrite'ını API projesinin prod URL'ine yönlendir.
-   /panel için CSR fallback ekle. §14.1'deki güvenlik başlıklarını ekle; CSP'de Google Maps,
+   /panel için CSR fallback ekle. §14.1'deki güvenlik başlıklarını ekle; CSP'de
    Supabase ve kendi alan adımıza izin ver. Hash'li statik dosyalar için immutable cache ayarla.
 3. Vercel'de iki proje oluşturmak, env değişkeni girmek, alan adı bağlamak ve prod deploy
    gibi dış sistemleri değiştiren HER adımdan önce bana ne yapacağını söyle ve onayımı bekle.
    Vercel MCP varsa onu kullan, yoksa bana Vercel CLI komutlarını ver.
-4. Google Maps referrer listesi ve Supabase Auth redirect URL'leri için yapmam gerekenleri
+4. Supabase Auth redirect URL'leri için yapmam gerekenleri
    adım adım listele.
 5. CI'a preview deploy'a karşı Playwright E2E işini ekle.
 6. Yayın öncesi kontrol listesini (§16 Faz 5 kapsamı) çalıştır: Lighthouse, güvenlik başlıkları,

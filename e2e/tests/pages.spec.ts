@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-/** Faz 2 kabul kriterleri: sayfalar, klavye ile gezinme, harita tembel yükleme, duyarlı düzen. */
+/** Faz 2 kabul kriterleri: sayfalar, klavye ile gezinme, konum (üçüncü taraf yok), duyarlı düzen. */
 const PAGES = [
   '/',
   '/hakkimizda',
@@ -90,21 +90,22 @@ test.describe('klavye', () => {
   });
 });
 
-test.describe('harita', () => {
-  test('Google Maps görünüme girmeden yüklenmez; kutuda data-lenis-prevent var', async ({
+test.describe('konum', () => {
+  test('Google script\'i yüklenmez; Teknopark İstanbul yol tarifi bağlantısı var', async ({
     page,
   }) => {
-    const mapRequests: string[] = [];
+    const external: string[] = [];
     page.on('request', (r) => {
-      if (r.url().includes('maps.googleapis.com')) mapRequests.push(r.url());
+      if (!r.url().startsWith('http://localhost')) external.push(r.url());
     });
     await page.goto('/iletisim');
     await page.waitForLoadState('networkidle');
-    expect(mapRequests).toEqual([]);
-    await expect(page.locator('sk-office-map [data-lenis-prevent]')).toHaveCount(1);
+    await page.locator('sk-office-map').scrollIntoViewIfNeeded();
+    await page.waitForLoadState('networkidle');
+    expect(external).toEqual([]);
     await expect(page.locator('a[data-track="map-directions"]').first()).toHaveAttribute(
       'href',
-      /^https:\/\/www\.google\.com\/maps\/dir\/\?api=1&destination=/,
+      /^https:\/\/www\.google\.com\/maps\/dir\/\?api=1&destination=Teknopark%20%C4%B0stanbul/,
     );
   });
 });

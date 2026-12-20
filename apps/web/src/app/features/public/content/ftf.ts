@@ -42,8 +42,8 @@ export const FTF = {
   valueProp: 'Tarladaki veriyi, üreticinin finansmana erişimine dönüştüren yazılım.',
   intro:
     "Stark Kod olarak FTF'yi; çiftçinin, kooperatifin ve finans kurumunun aynı veriye bakarak daha hızlı ve daha adil karar verebilmesi için geliştiriyoruz.",
-  // TODO(STARK): uygulama giriş bağlantısı varsa (ör. https://app.DOMAIN)
-  appUrl: null as string | null,
+  /** FTF web uygulaması (yayında, karar 0004). Mobil uygulama geliştiriliyor. */
+  appUrl: 'https://farmtechnologyandfinance.vercel.app/' as string | null,
 } as const;
 
 export const FTF_PROBLEMS = [
@@ -190,8 +190,7 @@ export const FTF_FAQ: Faq[] = [
   },
   {
     q: 'FTF şu an kullanılabilir mi?',
-    // TODO(STARK): ürünün gerçek durumu
-    a: 'FTF geliştirme aşamasındadır. Pilot uygulamalara katılmak veya demo görmek için bizimle iletişime geçebilirsiniz.',
+    a: 'Evet. FTF\'nin web uygulaması yayında ve "Uygulamaya Giriş" bağlantısıyla açılabilir; mobil uygulaması geliştiriliyor. Kurumunuz için demo görmek isterseniz bizimle iletişime geçebilirsiniz.',
   },
   {
     q: 'Demo nasıl talep ederim?',

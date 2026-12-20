@@ -11,7 +11,8 @@ export interface CompanyInfo {
   location: string;
   phone: string | null;
   email: string | null;
-  socials: { label: string; href: string; icon: 'linkedin' | 'x' | 'instagram' }[];
+  /** Görünen ad + bağlantı (ör. { label: 'LinkedIn', href: 'https://…' }). */
+  socials: { label: string; href: string }[];
   /** TODO(STARK): kuruluş yılı (JSON-LD foundingDate). */
   foundingYear: number | null;
 }
@@ -24,7 +25,7 @@ export const COMPANY: CompanyInfo = {
   shortDescription:
     "Stark Kod, Teknopark İstanbul'da kurulan bir yazılım girişimi. İlk ürünümüz Farm Technology And Finance ile tarımı teknoloji ve finansla buluşturuyoruz.",
   address: {
-    // TODO(STARK): blok / kat / kapı numarası (spec §2 COMPANY_ADDRESS)
+    // Karar 0004: Teknopark İstanbul'un genel adresi yeterli; blok/kat gösterilmez.
     line: 'Sanayi Mah. Teknopark Bulvarı No:1',
     district: 'Pendik',
     city: 'İstanbul',
@@ -32,20 +33,17 @@ export const COMPANY: CompanyInfo = {
     full: 'Sanayi Mah. Teknopark Bulvarı No:1, 34906 Pendik/İstanbul',
   },
   location: 'Teknopark İstanbul, Pendik',
-  // TODO(STARK): telefon
+  // TODO(STARK): telefon — kullanıcı daha sonra verecek (karar 0004). Boşken gösterilmez.
   phone: null,
-  // TODO(STARK): e-posta
-  email: null,
-  // TODO(STARK): LinkedIn, X, Instagram bağlantıları
+  // Karar 0004: kurumsal e-posta gelene kadar bu adres kullanılır.
+  email: 'starkkod36@gmail.com',
+  // TODO(STARK): sosyal bağlantılar — kullanıcı daha sonra verecek (karar 0004). Boşken gösterilmez.
   socials: [],
+  // TODO(STARK): kuruluş yılı — kullanıcı daha sonra verecek (karar 0004). Boşken gösterilmez.
   foundingYear: null,
 };
 
-/** Koordinat (env) varsa ona, yoksa adrese yol tarifi (spec §9). */
-export function directionsUrl(lat: number | null, lng: number | null): string {
-  const destination =
-    lat !== null && lng !== null
-      ? `${lat},${lng}`
-      : encodeURIComponent(`Teknopark İstanbul, ${COMPANY.address.full}`);
-  return `https://www.google.com/maps/dir/?api=1&destination=${destination}`;
-}
+/** Teknopark İstanbul'a Google Haritalar yol tarifi (karar 0004: gömülü harita yok). */
+export const DIRECTIONS_URL = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
+  `Teknopark İstanbul, ${COMPANY.address.full}`,
+)}`;

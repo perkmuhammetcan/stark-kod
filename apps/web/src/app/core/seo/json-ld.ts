@@ -11,7 +11,6 @@ const orgId = () => `${site()}/#organization`;
 
 export function organizationJsonLd(): object {
   const { address } = COMPANY;
-  const hasGeo = environment.companyLat !== null && environment.companyLng !== null;
   return {
     '@context': 'https://schema.org',
     '@type': ['Organization', 'LocalBusiness'],
@@ -31,15 +30,6 @@ export function organizationJsonLd(): object {
       postalCode: address.postalCode,
       addressCountry: 'TR',
     },
-    ...(hasGeo
-      ? {
-          geo: {
-            '@type': 'GeoCoordinates',
-            latitude: environment.companyLat,
-            longitude: environment.companyLng,
-          },
-        }
-      : {}),
     ...(COMPANY.phone ? { telephone: COMPANY.phone } : {}),
     ...(COMPANY.email ? { email: COMPANY.email } : {}),
     ...(COMPANY.socials.length ? { sameAs: COMPANY.socials.map((s) => s.href) } : {}),
@@ -57,6 +47,7 @@ export function ftfJsonLd(): object {
     operatingSystem: 'Web',
     description: FTF.valueProp,
     url: `${site()}/urunler/farm-technology-and-finance`,
+    ...(FTF.appUrl ? { installUrl: FTF.appUrl } : {}),
     inLanguage: 'tr',
     publisher: { '@id': orgId() },
     creator: { '@id': orgId() },

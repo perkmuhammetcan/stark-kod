@@ -12,6 +12,8 @@ export interface Product {
   tagline: string;
   summary: string;
   status: ProductStatus;
+  /** Durum etiketinin yanında gösterilen kısa not (ör. mobil uygulama durumu). */
+  statusNote?: string;
   /** Ürün sayfası yolu. */
   path: string;
   /** Kapsam: data-brand değeri (tokens.css). */
@@ -34,8 +36,9 @@ export const PRODUCTS: Product[] = [
     tagline: 'Tarımı teknoloji ve finansla buluşturan yazılım.',
     summary:
       'FTF; tarladan gelen veriyi, üreticinin finansmana erişimini ve hasat sonrası tedarik zincirini tek bir platformda bir araya getirir.',
-    // TODO(STARK): FTF'nin gerçek durumu (geliştiriliyor / pilot / yayında)
-    status: 'gelistiriliyor',
+    // Karar 0004: web uygulaması yayında, mobil uygulama geliştiriliyor.
+    status: 'yayinda',
+    statusNote: 'Mobil uygulama geliştiriliyor',
     path: '/urunler/farm-technology-and-finance',
     brand: 'ftf',
     highlights: [

@@ -4,10 +4,4 @@ export interface PublicEnv {
   siteUrl: string;
   supabaseUrl: string;
   supabasePublishableKey: string;
-  /** HTTP referrer ile kısıtlı tarayıcı anahtarı (spec §9). Boşsa harita yerine statik kart. */
-  googleMapsApiKey: string;
-  googleMapsMapId: string;
-  /** TODO(STARK): COMPANY_LAT / COMPANY_LNG — boşsa pin gösterilmez. */
-  companyLat: number | null;
-  companyLng: number | null;
 }

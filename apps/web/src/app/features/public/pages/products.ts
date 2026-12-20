@@ -54,6 +54,9 @@ import { PageHeader } from '../ui/page-header';
               <div class="flex flex-wrap gap-2">
                 <span skBadge variant="brand">Öne çıkan ürün</span>
                 <span skBadge variant="outline">{{ statusLabel[p.status] }}</span>
+                @if (p.statusNote) {
+                  <span skBadge variant="outline">{{ p.statusNote }}</span>
+                }
               </div>
               @if (p.brand === 'ftf') {
                 <sk-ftf-wordmark [size]="48" />

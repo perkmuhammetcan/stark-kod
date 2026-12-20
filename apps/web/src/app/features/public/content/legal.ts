@@ -61,7 +61,7 @@ export const KVKK: LegalDoc = {
     {
       title: 'Haklarınız',
       paragraphs: [
-        'KVKK m.11 uyarınca verilerinizin işlenip işlenmediğini öğrenme, düzeltilmesini veya silinmesini isteme ve itiraz etme haklarına sahipsiniz. Başvurularınızı iletişim sayfamız üzerinden iletebilirsiniz.',
+        `KVKK m.11 uyarınca verilerinizin işlenip işlenmediğini öğrenme, düzeltilmesini veya silinmesini isteme ve itiraz etme haklarına sahipsiniz. Başvurularınızı ${COMPANY.email ? `${COMPANY.email} adresine veya ` : ''}iletişim sayfamız üzerinden iletebilirsiniz.`,
       ],
     },
   ],

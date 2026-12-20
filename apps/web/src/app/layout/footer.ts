@@ -77,6 +77,16 @@ import { LEGAL_NAV, MAIN_NAV, type NavLink } from './navigation';
               company.phone
             }}</a>
           }
+          @for (s of company.socials; track s.href) {
+            <a
+              [href]="s.href"
+              target="_blank"
+              rel="noopener me"
+              [class]="linkClass"
+              [attr.data-track]="'footer-social-' + s.label.toLowerCase()"
+              >{{ s.label }}<span class="sr-only"> (yeni sekmede açılır)</span></a
+            >
+          }
           <a
             routerLink="/iletisim"
             [class]="linkClass + ' font-medium text-primary'"

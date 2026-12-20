@@ -15,22 +15,10 @@ if (existsSync(envPath)) {
   }
 }
 const read = (key) => (process.env[key] ?? fileEnv[key] ?? '').trim();
-const num = (key) => {
-  const v = read(key);
-  if (!v) return null;
-  const n = Number(v);
-  if (!Number.isFinite(n)) throw new Error(`${key} sayı olmalı: "${v}"`);
-  return n;
-};
-
 const env = {
   siteUrl: (read('SITE_URL') || 'http://localhost:4200').replace(/\/+$/, ''),
   supabaseUrl: read('SUPABASE_URL'),
   supabasePublishableKey: read('SUPABASE_PUBLISHABLE_KEY'),
-  googleMapsApiKey: read('GOOGLE_MAPS_API_KEY'),
-  googleMapsMapId: read('GOOGLE_MAPS_MAP_ID'),
-  companyLat: num('COMPANY_LAT'),
-  companyLng: num('COMPANY_LNG'),
 };
 
 const out = `// OTOMATİK ÜRETİLDİ — scripts/write-env.mjs. Elle düzenlemeyin; git'e girmez.
@@ -39,7 +27,7 @@ import type { PublicEnv } from './env.types';
 export const GENERATED_ENV: PublicEnv = ${JSON.stringify(env, null, 2)};
 `;
 writeFileSync(join(root, 'src/environments/env.generated.ts'), out);
-const missing = ['SITE_URL', 'GOOGLE_MAPS_API_KEY', 'GOOGLE_MAPS_MAP_ID', 'COMPANY_LAT', 'COMPANY_LNG'].filter(
+const missing = ['SITE_URL'].filter(
   (k) => !read(k),
 );
 console.log(
