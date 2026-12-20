@@ -10,7 +10,9 @@ public sealed record OverviewMetrics(
     long SessionsStarted,
     long SessionsEnded,
     double AvgSessionSeconds,
-    double BounceRate);
+    double BounceRate,
+    long Conversions,
+    double ConversionRate);
 
 public sealed record OverviewDeltas(
     double? Clicks,
@@ -19,7 +21,9 @@ public sealed record OverviewDeltas(
     double? SessionsStarted,
     double? SessionsEnded,
     double? AvgSessionSeconds,
-    double? BounceRate);
+    double? BounceRate,
+    double? Conversions,
+    double? ConversionRate);
 
 public sealed record OverviewResponse(
     long Clicks,
@@ -29,6 +33,8 @@ public sealed record OverviewResponse(
     long SessionsEnded,
     double AvgSessionSeconds,
     double BounceRate,
+    long Conversions,
+    double ConversionRate,
     OverviewDeltas Deltas,
     DateOnly From,
     DateOnly To,
@@ -82,7 +88,7 @@ public sealed record MessagesResponse(IReadOnlyList<MessageRow> Items, long Tota
 public sealed class MetricsStore(NpgsqlDataSource dataSource)
 {
     public static readonly string[] SeriesMetrics =
-        ["pageviews", "clicks", "visitors", "sessionsStarted", "sessionsEnded", "avgSessionSeconds", "bounceRate"];
+        ["pageviews", "clicks", "visitors", "sessionsStarted", "sessionsEnded", "avgSessionSeconds", "bounceRate", "conversions"];
 
     /// <summary>Aralıkta başlayan, bot olmayan oturumlar.</summary>
     private const string StartedSessions =
@@ -109,6 +115,8 @@ public sealed class MetricsStore(NpgsqlDataSource dataSource)
             current.SessionsEnded,
             current.AvgSessionSeconds,
             current.BounceRate,
+            current.Conversions,
+            current.ConversionRate,
             new OverviewDeltas(
                 Delta(current.Clicks, before.Clicks),
                 Delta(current.Pageviews, before.Pageviews),
@@ -116,7 +124,9 @@ public sealed class MetricsStore(NpgsqlDataSource dataSource)
                 Delta(current.SessionsStarted, before.SessionsStarted),
                 Delta(current.SessionsEnded, before.SessionsEnded),
                 Delta(current.AvgSessionSeconds, before.AvgSessionSeconds),
-                Delta(current.BounceRate, before.BounceRate)),
+                Delta(current.BounceRate, before.BounceRate),
+                Delta(current.Conversions, before.Conversions),
+                Delta(current.ConversionRate, before.ConversionRate)),
             range.From,
             range.To,
             previous.From,
@@ -137,6 +147,9 @@ public sealed class MetricsStore(NpgsqlDataSource dataSource)
                 from public.analytics_events e
                 join public.analytics_sessions x on x.id = e.session_id
                where not x.is_bot and e.occurred_at >= @start and e.occurred_at < @end),
+            -- Dönüşüm hedefi: iletişim formu gönderildi (karar 0010). Honeypot'a takılanlar zaten kaydedilmez.
+            conv as (
+              select 1 from public.contact_messages where created_at >= @start and created_at < @end),
             daily as (
               select count(distinct visitor_hash) as n
                 from s
@@ -149,7 +162,9 @@ public sealed class MetricsStore(NpgsqlDataSource dataSource)
               (select count(*) from public.analytics_sessions
                 where not is_bot and ended_at >= @start and ended_at < @end) as sessionsended,
               (select coalesce(avg({Duration}), 0) from s) as avgsessionseconds,
-              (select coalesce(count(*) filter (where {BounceCondition})::float8 / nullif(count(*), 0), 0) from s) as bouncerate
+              (select coalesce(count(*) filter (where {BounceCondition})::float8 / nullif(count(*), 0), 0) from s) as bouncerate,
+              (select count(*) from conv) as conversions,
+              coalesce((select count(*) from conv)::float8 / nullif((select count(*) from s), 0), 0) as conversionrate
             from ev
             """,
             new { start = range.Start, end = range.End },
@@ -182,6 +197,13 @@ public sealed class MetricsStore(NpgsqlDataSource dataSource)
             "avgSessionSeconds" => $"select {Trunc("started_at")} as bucket, avg({Duration}) as value from s group by 1",
             "bounceRate" =>
                 $"select {Trunc("started_at")} as bucket, count(*) filter (where {BounceCondition})::float8 / count(*) as value from s group by 1",
+            "conversions" =>
+                $"""
+                select {Trunc("created_at")} as bucket, count(*)::float8 as value
+                  from public.contact_messages
+                 where created_at >= @start and created_at < @end
+                 group by 1
+                """,
             _ => throw new ArgumentOutOfRangeException(nameof(metric)),
         };
 

@@ -197,6 +197,13 @@ public sealed class AdminApiTests(PostgresFixture db) : IAsyncLifetime
           ('f0000000-0000-4000-8000-00000000000f', 'pageview', '/', 'Ana Sayfa', null, null, null, '2026-12-09 23:00:00+03'),
           ('90000000-0000-4000-8000-000000000009', 'pageview', '/', 'Ana Sayfa', null, null, null, '2026-12-12 00:30:00+03'),
           ('90000000-0000-4000-8000-000000000009', 'click', '/', null, 'out-of-range', 'Dışarıda', null, '2026-12-12 00:31:00+03');
+
+        -- Dönüşüm (iletişim formu): aralıkta 2 (10'u ve 11'i), önceki dönemde 1, aralık dışında 1.
+        insert into public.contact_messages (full_name, email, message, kvkk_consent, created_at) values
+          ('Ali Veli', 'a@example.com', 'Merhaba, bilgi.', true, '2026-12-10 10:04:30+03'),
+          ('Ayşe Kara', 'b@example.com', 'Merhaba, demo.', true, '2026-12-11 09:00:00+03'),
+          ('Önceki', 'c@example.com', 'Merhaba, önce.', true, '2026-12-09 12:00:00+03'),
+          ('Sonraki', 'd@example.com', 'Merhaba, sonra.', true, '2026-12-12 00:10:00+03');
         """);
 
     private const string Range = "from=2026-12-10&to=2026-12-11";
@@ -214,6 +221,8 @@ public sealed class AdminApiTests(PostgresFixture db) : IAsyncLifetime
         Assert.Equal(4, o.GetProperty("sessionsEnded").GetInt64());          // A,B,C,F
         Assert.Equal(243.25, o.GetProperty("avgSessionSeconds").GetDouble(), 3); // (300+5+660+8)/4
         Assert.Equal(0.5, o.GetProperty("bounceRate").GetDouble(), 6);       // B ve D / 4
+        Assert.Equal(2, o.GetProperty("conversions").GetInt64());            // 10'u ve 11'i
+        Assert.Equal(0.5, o.GetProperty("conversionRate").GetDouble(), 6);   // 2 / 4 oturum
         Assert.Equal("2026-12-08", o.GetProperty("previousFrom").GetString());
         Assert.Equal("2026-12-09", o.GetProperty("previousTo").GetString());
 
@@ -226,6 +235,8 @@ public sealed class AdminApiTests(PostgresFixture db) : IAsyncLifetime
         Assert.Equal(JsonValueKind.Null, d.GetProperty("sessionsEnded").ValueKind);
         Assert.Equal(-93.4, d.GetProperty("avgSessionSeconds").GetDouble());
         Assert.Equal(JsonValueKind.Null, d.GetProperty("bounceRate").ValueKind);
+        Assert.Equal(100, d.GetProperty("conversions").GetDouble());        // 2 vs 1
+        Assert.Equal(-50, d.GetProperty("conversionRate").GetDouble());     // 0.5 vs 1/1
     }
 
     [Fact]
@@ -273,6 +284,7 @@ public sealed class AdminApiTests(PostgresFixture db) : IAsyncLifetime
     [InlineData("sessionsStarted", new double[] { 3, 1 })]
     [InlineData("sessionsEnded", new double[] { 3, 1 })]  // 10'u: F,A,B · 11'i: C
     [InlineData("bounceRate", new double[] { 1.0 / 3, 1 })]
+    [InlineData("conversions", new double[] { 1, 1 })]
     [InlineData("avgSessionSeconds", new double[] { 965.0 / 3, 8 })]
     public async Task Gunluk_zaman_serisi(string metric, double[] expected)
     {

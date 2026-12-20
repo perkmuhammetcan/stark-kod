@@ -14,9 +14,11 @@ export const authGuard: CanActivateFn = async (_route, state) => {
 
 /** Giriş yapmış kullanıcı giriş sayfasına gelirse panele gönderilir. */
 export const guestGuard: CanActivateFn = async () => {
+  // inject() yalnızca ilk await'ten önce çalışır (injection context); Router önce alınır.
   const auth = inject(AuthService);
+  const router = inject(Router);
   await auth.init();
-  return auth.isSignedIn() ? inject(Router).createUrlTree(['/panel']) : true;
+  return auth.isSignedIn() ? router.createUrlTree(['/panel']) : true;
 };
 
 /** Yalnızca uygulama içi /panel adreslerine dönülür (açık yönlendirme yok). */

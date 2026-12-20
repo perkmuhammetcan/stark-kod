@@ -1,14 +1,16 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 
 import type { ClickRow } from '../data/admin-api';
+import type { CsvCell } from '../data/csv';
 import { PanelState, query } from '../data/panel-state';
+import { CsvButton } from '../ui/csv-button';
 import { fmt } from '../ui/format';
 import { PanelCard } from '../ui/panel-card';
 
 /** /panel/tiklamalar — en çok tıklanan öğeler (target_id, yoksa metin bazında; ilk 100). */
 @Component({
   selector: 'sk-panel-clicks',
-  imports: [PanelCard],
+  imports: [CsvButton, PanelCard],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },
   template: `
@@ -21,6 +23,13 @@ import { PanelCard } from '../ui/panel-card';
       [skeletonRows]="10"
       (retry)="clicks.reload()"
     >
+      <sk-csv-button
+        cardAction
+        name="tiklamalar"
+        label="Tıklamalar"
+        [headers]="['Öğe', 'İzleme kimliği', 'Sayfa', 'Hedef', 'Tıklama']"
+        [rows]="csvRows()"
+      />
       <div
         class="-mx-1 overflow-x-auto px-1"
         tabindex="0"
@@ -85,5 +94,8 @@ export class ClicksPage {
     params: { ...this.state.params(), limit: 100 },
   }));
   protected readonly rows = computed(() => this.clicks.value() ?? []);
+  protected readonly csvRows = computed<CsvCell[][]>(() =>
+    this.rows().map((c) => [c.text, c.targetId, c.path, c.href, c.count]),
+  );
   protected readonly max = computed(() => Math.max(1, ...this.rows().map((r) => r.count)));
 }

@@ -19,13 +19,16 @@ import { EmptyState, ErrorState, Skeleton } from './states';
   template: `
     <div class="flex items-center justify-between gap-3">
       <h2 class="font-sans text-base font-semibold">{{ heading() }}</h2>
-      @if (moreLink()) {
-        <a
-          [routerLink]="moreLink()"
-          class="inline-flex min-h-11 items-center text-sm font-medium text-primary underline-offset-4 hover:underline"
-          >Tümünü gör</a
-        >
-      }
+      <div class="flex items-center gap-1">
+        <ng-content select="[cardAction]" />
+        @if (moreLink()) {
+          <a
+            [routerLink]="moreLink()"
+            class="inline-flex min-h-11 items-center text-sm font-medium text-primary underline-offset-4 hover:underline"
+            >Tümünü gör</a
+          >
+        }
+      </div>
     </div>
     @if (error()) {
       <sk-error (retry)="retry.emit()" />

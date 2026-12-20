@@ -1025,7 +1025,7 @@ Commit: "chore: faz 5 - vercel dağıtımı ve yayın".
 - ~~**İletişim formu e-posta bildirimi** (Resend / SMTP) ve otomatik yanıt~~ — yapıldı (karar 0009, Gmail SMTP)
 - **Basit içerik yönetimi:** metinleri ve haberleri Supabase tablosundan okuyup build sırasında prerender etmek
 - **Blog / Haberler** bölümü
-- **Panel geliştirmeleri:** CSV dışa aktarma, haftalık özet e-postası, hedef/dönüşüm tanımları (ör. "iletişim formu gönderildi"), `analytics_daily` özet tablosu
+- **Panel geliştirmeleri:** CSV dışa aktarma, haftalık özet e-postası, hedef/dönüşüm tanımları (ör. "iletişim formu gönderildi"), `analytics_daily` özet tablosu — CSV ve dönüşüm hedefi yapıldı; haftalık e-posta ve `analytics_daily` ertelendi (karar 0010)
 - **Uptime izleme** ve hata takibi (Sentry vb.)
 
 ---

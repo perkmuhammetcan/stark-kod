@@ -12,8 +12,10 @@ import type {
   Sources,
   TimePoint,
 } from '../data/admin-api';
+import { CsvCell, istanbulStamp } from '../data/csv';
 import { previousRangeLabel } from '../data/date-range';
 import { PanelState, Query, query } from '../data/panel-state';
+import { CsvButton } from '../ui/csv-button';
 import { KpiCard, KpiFormat } from '../ui/kpi-card';
 import { LiveCard } from '../ui/live-card';
 import { PanelCard } from '../ui/panel-card';
@@ -23,10 +25,13 @@ import { label } from '../ui/format';
 
 interface KpiDef {
   key: OverviewKey;
-  series: SeriesMetric;
+  /** Sparkline serisi; oranların günlük serisi yoksa boş. */
+  series?: SeriesMetric;
   label: string;
   format: KpiFormat;
   invert?: boolean;
+  /** Geniş ekranda iki sütun kaplar (4 sütunluk ızgarada son satır dolsun). */
+  wide?: boolean;
 }
 
 /** Spec §10'daki panel adlarıyla, §13.2.3 sırasıyla. */
@@ -49,6 +54,9 @@ const KPIS: KpiDef[] = [
     format: 'rate',
     invert: true,
   },
+  // Dönüşüm hedefi: "iletişim formu gönderildi" (Faz 6, karar 0010).
+  { key: 'conversions', series: 'conversions', label: 'Form Gönderimi', format: 'int', wide: true },
+  { key: 'conversionRate', label: 'Dönüşüm Oranı', format: 'rate', wide: true },
 ];
 
 type ChartView = SeriesMetric | 'entryExit';
@@ -60,12 +68,13 @@ const CHART_VIEWS: { id: ChartView; label: string }[] = [
   { id: 'entryExit', label: 'Giriş vs Çıkış' },
   { id: 'avgSessionSeconds', label: 'Ort. süre' },
   { id: 'bounceRate', label: 'Hemen çıkma' },
+  { id: 'conversions', label: 'Form gönderimi' },
 ];
 
 /** Genel Bakış (/panel) — spec §13.2 düzeni. */
 @Component({
   selector: 'sk-panel-overview',
-  imports: [KpiCard, LiveCard, PanelCard, RankTable, TimeSeriesChart],
+  imports: [CsvButton, KpiCard, LiveCard, PanelCard, RankTable, TimeSeriesChart],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'flex flex-col gap-4 sm:gap-5' },
   template: `
@@ -91,15 +100,25 @@ const CHART_VIEWS: { id: ChartView; label: string }[] = [
           [invert]="k.invert ?? false"
           [value]="overview.value()?.[k.key]"
           [delta]="overview.value()?.deltas?.[k.key]"
-          [series]="sparkline(k.series)"
+          [series]="k.series ? sparkline(k.series) : undefined"
           [class.opacity-60]="overview.refreshing()"
+          [class.lg:col-span-2]="k.wide"
         />
       }
     </section>
     @if (overview.value(); as o) {
-      <p class="-mt-2 text-xs text-muted-foreground">
-        % farklar önceki eşit dönemle karşılaştırılır: {{ previous(o) }}.
-      </p>
+      <div class="-mt-2 flex flex-wrap items-center justify-between gap-x-3">
+        <p class="text-xs text-muted-foreground">
+          % farklar önceki eşit dönemle karşılaştırılır: {{ previous(o) }}. Dönüşüm hedefi: iletişim
+          formu gönderildi.
+        </p>
+        <sk-csv-button
+          name="ozet"
+          label="Özet metrikler"
+          [headers]="summaryHeaders"
+          [rows]="summaryRows()"
+        />
+      </div>
     }
 
     <sk-panel-card
@@ -110,6 +129,13 @@ const CHART_VIEWS: { id: ChartView; label: string }[] = [
       [skeletonRows]="8"
       (retry)="reloadSeries()"
     >
+      <sk-csv-button
+        cardAction
+        name="zaman-serisi"
+        label="Zaman serisi"
+        [headers]="seriesHeaders()"
+        [rows]="seriesRows()"
+      />
       <div class="mb-3 flex flex-wrap gap-1" role="group" aria-label="Grafikte gösterilecek metrik">
         @for (v of chartViews; track v.id) {
           <button
@@ -301,6 +327,7 @@ export class OverviewPage {
         'sessionsEnded',
         'avgSessionSeconds',
         'bounceRate',
+        'conversions',
       ] as const
     ).map((metric) => [
       metric,
@@ -422,6 +449,27 @@ export class OverviewPage {
       value: c.count,
     })),
   );
+
+  protected readonly summaryHeaders = ['Metrik', 'Değer', 'Önceki döneme göre %'];
+  protected readonly summaryRows = computed<CsvCell[][]>(() => {
+    const o = this.overview.value();
+    if (!o) return [];
+    return KPIS.map((k) => [k.label, o[k.key], o.deltas[k.key]]);
+  });
+
+  protected readonly seriesHeaders = computed(() => [
+    this.hourly() ? 'Saat' : 'Gün',
+    ...this.chartSeries().map((s) => s.name),
+  ]);
+  /** Zaman damgası İstanbul saatiyle; değerler ham (oranlar 0–1, süre saniye). */
+  protected readonly seriesRows = computed<CsvCell[][]>(() => {
+    const series = this.chartSeries();
+    const first = series[0]?.points ?? [];
+    return first.map((p, i) => [
+      istanbulStamp(p.t, this.hourly()),
+      ...series.map((s) => s.points[i]?.value ?? null),
+    ]);
+  });
 
   protected sparkline(metric: SeriesMetric): number[] | undefined {
     return this.series[metric].value()?.map((p) => p.value);

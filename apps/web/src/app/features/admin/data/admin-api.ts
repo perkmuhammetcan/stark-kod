@@ -9,6 +9,10 @@ export interface Overview {
   avgSessionSeconds: number;
   /** 0–1 */
   bounceRate: number;
+  /** Dönüşüm hedefi: aralıkta gönderilen iletişim formu sayısı (karar 0010). */
+  conversions: number;
+  /** 0–1 · form gönderimi / başlayan oturum */
+  conversionRate: number;
   /** Önceki eşit dönemle % fark; önceki dönem 0 ise null. */
   deltas: Record<OverviewKey, number | null>;
   from: string;
@@ -24,7 +28,9 @@ export type OverviewKey =
   | 'sessionsStarted'
   | 'sessionsEnded'
   | 'avgSessionSeconds'
-  | 'bounceRate';
+  | 'bounceRate'
+  | 'conversions'
+  | 'conversionRate';
 
 export type SeriesMetric =
   | 'pageviews'
@@ -33,7 +39,8 @@ export type SeriesMetric =
   | 'sessionsStarted'
   | 'sessionsEnded'
   | 'avgSessionSeconds'
-  | 'bounceRate';
+  | 'bounceRate'
+  | 'conversions';
 
 export interface TimePoint {
   /** Kova başlangıcı (UTC ISO). */
