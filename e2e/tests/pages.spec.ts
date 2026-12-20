@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 
 /** Faz 2 kabul kriterleri: sayfalar, klavye ile gezinme, konum (üçüncü taraf yok), duyarlı düzen. */
 const PAGES = [
@@ -106,10 +106,14 @@ test.describe('klavye', () => {
 test.describe('konum', () => {
   test('Google script\'i yüklenmez; Teknopark İstanbul yol tarifi bağlantısı var', async ({
     page,
+    baseURL,
   }) => {
+    const origin = new URL(baseURL!).origin;
     const external: string[] = [];
     page.on('request', (r) => {
-      if (!r.url().startsWith('http://localhost')) external.push(r.url());
+      // vercel.live: Vercel'in preview'lara eklediği araç çubuğu (prod'da yok; CSP de engeller).
+      const url = r.url();
+      if (!url.startsWith(origin) && !url.startsWith('https://vercel.live/')) external.push(url);
     });
     await page.goto('/iletisim');
     await page.waitForLoadState('networkidle');

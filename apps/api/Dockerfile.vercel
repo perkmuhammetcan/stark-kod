@@ -1,0 +1,30 @@
+# Stark Kod API — Vercel Container Runtime (spec §4.2).
+# Rehber: https://vercel.com/kb/guide/dot-net-asp-net-on-vercel-with-docker
+# Vercel projesi stark-kod-api, kök dizin apps/api. Gizli değerler imaja gömülmez; Vercel env'den gelir.
+
+# --- Build: .NET 10 SDK ile publish -------------------------------------------------------------
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+WORKDIR /src
+
+# Önce yalnızca proje dosyası: restore katmanı kod değişmedikçe önbellekten gelir.
+COPY global.json ./
+COPY src/StarkKod.Api/StarkKod.Api.csproj src/StarkKod.Api/
+RUN dotnet restore src/StarkKod.Api/StarkKod.Api.csproj
+
+COPY src/StarkKod.Api/ src/StarkKod.Api/
+RUN dotnet publish src/StarkKod.Api/StarkKod.Api.csproj -c Release --no-restore \
+    -o /app/publish /p:UseAppHost=false
+
+# --- Runtime: chiseled ASP.NET (root olmayan "app" kullanıcısı, kabuk yok) ------------------------
+FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble-chiseled AS final
+WORKDIR /app
+COPY --from=build /app/publish ./
+
+# Kestrel PORT'a kod içinde bağlanır (Hosting/PortConfiguration). Root olmayan kullanıcı 80'e
+# bağlanamayabileceği için 8080; Vercel projesinde de PORT=8080 tanımlıdır.
+ENV PORT=8080 \
+    ASPNETCORE_ENVIRONMENT=Production \
+    DOTNET_EnableDiagnostics=0
+
+# Dosya sistemine hiçbir şey yazılmaz: kalıcı veri Supabase'de, loglar yalnızca stdout'a.
+ENTRYPOINT ["dotnet", "StarkKod.Api.dll"]

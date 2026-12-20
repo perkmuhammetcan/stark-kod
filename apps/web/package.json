@@ -20,6 +20,7 @@
     "pretest:ci": "node scripts/write-env.mjs",
     "brand:og": "node scripts/generate-og.mjs",
     "postbuild": "node scripts/postbuild.mjs",
+    "serve:dist": "node scripts/serve-dist.mjs",
     "brand:fonts": "node scripts/generate-fonts.mjs"
   },
   "private": true,

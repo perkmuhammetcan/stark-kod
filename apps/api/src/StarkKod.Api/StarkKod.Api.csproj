@@ -4,6 +4,8 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <!-- chiseled imajda ICU yok; API kültüre bağlı biçimlendirme kullanmaz (Dockerfile.vercel). -->
+    <InvariantGlobalization>true</InvariantGlobalization>
     <UserSecretsId>0a9a0efb-f0b4-46ba-ac3d-5a44bc8ce89f</UserSecretsId>
   </PropertyGroup>
 

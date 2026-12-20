@@ -24,6 +24,8 @@ public static class Database
             NoResetOnClose = true,
             MaxAutoPrepare = 0,
             Pooling = true,
+            // Supabase GSSAPI kullanmaz; chiseled imajda libgssapi yok, denemesi her açılışta hata loglar.
+            GssEncryptionMode = GssEncryptionMode.Disable,
         };
         if (csb.MaxPoolSize > 5)
         {

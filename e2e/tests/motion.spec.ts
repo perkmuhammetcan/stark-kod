@@ -1,9 +1,10 @@
-import { expect, test } from '@playwright/test';
+import { expect, isRemote, test } from './fixtures';
 
 test.describe('prefers-reduced-motion: reduce', () => {
   test.use({ reducedMotion: 'reduce' });
 
   test('Lenis devre dışı, efektler statik', async ({ page }) => {
+    test.skip(isRemote, 'styleguide yalnızca dev build\'de var');
     await page.goto('/_styleguide');
     await page.waitForLoadState('networkidle');
 

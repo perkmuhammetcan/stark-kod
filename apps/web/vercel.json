@@ -5,6 +5,20 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist/web/browser",
   "routes": [
+    {
+      "src": "^/(.*)$",
+      "headers": {
+        "Content-Security-Policy": "connect-src 'self' https://ffnvlvbixegtwpzttevq.supabase.co; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; manifest-src 'self'; media-src 'self'; worker-src 'self'; frame-src 'none'; frame-ancestors 'none'; form-action 'self'; object-src 'none'; base-uri 'self'; upgrade-insecure-requests",
+        "Strict-Transport-Security": "max-age=63072000; includeSubDomains",
+        "X-Content-Type-Options": "nosniff",
+        "X-Frame-Options": "DENY",
+        "Referrer-Policy": "strict-origin-when-cross-origin",
+        "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()",
+        "Cross-Origin-Opener-Policy": "same-origin"
+      },
+      "continue": true
+    },
+    { "src": "^/api/(.*)$", "dest": "https://stark-kod-api.vercel.app/api/$1" },
     { "src": "^/(.+)/$", "status": 308, "headers": { "Location": "/$1" } },
     {
       "src": "^/.+-[A-Za-z0-9_-]{8}\\.(?:js|css)$",

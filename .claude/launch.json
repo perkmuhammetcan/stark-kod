@@ -4,7 +4,12 @@
     {
       "name": "web",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["--prefix", "apps/web", "run", "start"],
+      "runtimeArgs": [
+        "--prefix",
+        "apps/web",
+        "run",
+        "start"
+      ],
       "port": 4200
     },
     {
@@ -16,6 +21,17 @@
         "$env:DATABASE_URL='Host=127.0.0.1;Port=54322;Database=postgres;Username=postgres;Password=postgres'; $env:SUPABASE_JWT_ISSUER='http://127.0.0.1:54321/auth/v1'; dotnet run --project apps/api/src/StarkKod.Api"
       ],
       "port": 5080
+    },
+    {
+      "name": "web-dist",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "apps/web",
+        "run",
+        "serve:dist"
+      ],
+      "port": 4300
     }
   ]
 }
