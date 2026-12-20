@@ -19,14 +19,19 @@ public static class Database
             return services;
         }
 
-        var csb = new NpgsqlConnectionStringBuilder(raw)
+        var csb = TryParse(raw);
+        if (csb is null)
         {
-            NoResetOnClose = true,
-            MaxAutoPrepare = 0,
-            Pooling = true,
-            // Supabase GSSAPI kullanmaz; chiseled imajda libgssapi yok, denemesi her açılışta hata loglar.
-            GssEncryptionMode = GssEncryptionMode.Disable,
-        };
+            // Değer asla loglanmaz (parola içerir); API veritabanısız açılır, /api/health "db" hatası verir.
+            Console.Error.WriteLine("DATABASE_URL okunamadı: Npgsql bağlantı dizesi ya da postgresql:// adresi bekleniyor.");
+            return services;
+        }
+
+        csb.NoResetOnClose = true;
+        csb.MaxAutoPrepare = 0;
+        csb.Pooling = true;
+        // Supabase GSSAPI kullanmaz; chiseled imajda libgssapi yok, denemesi her açılışta hata loglar.
+        csb.GssEncryptionMode = GssEncryptionMode.Disable;
         if (csb.MaxPoolSize > 5)
         {
             csb.MaxPoolSize = 5;
@@ -37,5 +42,49 @@ public static class Database
         services.AddSingleton<MetricsStore>();
         services.AddSingleton<AdminDirectory>();
         return services;
+    }
+
+    /// <summary>
+    /// Npgsql anahtar=değer dizesini ya da Supabase panelindeki postgresql:// adresini kabul eder.
+    /// Baştaki/sondaki boşluk ve tırnaklar (panele yapıştırırken sık eklenir) atılır. Geçersizse null.
+    /// </summary>
+    public static NpgsqlConnectionStringBuilder? TryParse(string raw)
+    {
+        var value = raw.Trim().Trim('\uFEFF', '"', '\'').Trim();
+        // user-secrets listesinden satırın tamamı yapıştırıldıysa ("DATABASE_URL = ...") önek atılır.
+        if (value.StartsWith("DATABASE_URL", StringComparison.OrdinalIgnoreCase))
+        {
+            value = value["DATABASE_URL".Length..].TrimStart(' ', '=', ':').Trim().Trim('"', '\'');
+        }
+
+        try
+        {
+            if (value.StartsWith("postgres://", StringComparison.OrdinalIgnoreCase)
+                || value.StartsWith("postgresql://", StringComparison.OrdinalIgnoreCase))
+            {
+                var uri = new Uri(value);
+                if (uri.Host.Length == 0 || uri.UserInfo.Length == 0)
+                {
+                    return null;
+                }
+
+                var user = uri.UserInfo.Split(':', 2);
+                return new NpgsqlConnectionStringBuilder
+                {
+                    Host = uri.Host,
+                    Port = uri.IsDefaultPort || uri.Port <= 0 ? 5432 : uri.Port,
+                    Database = uri.AbsolutePath.Trim('/') is { Length: > 0 } db ? Uri.UnescapeDataString(db) : "postgres",
+                    Username = Uri.UnescapeDataString(user[0]),
+                    Password = user.Length > 1 ? Uri.UnescapeDataString(user[1]) : null,
+                    SslMode = SslMode.Require,
+                };
+            }
+
+            return new NpgsqlConnectionStringBuilder(value);
+        }
+        catch (Exception e) when (e is ArgumentException or UriFormatException or FormatException)
+        {
+            return null;
+        }
     }
 }
