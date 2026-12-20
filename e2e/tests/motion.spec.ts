@@ -4,7 +4,7 @@ test.describe('prefers-reduced-motion: reduce', () => {
   test.use({ reducedMotion: 'reduce' });
 
   test('Lenis devre dışı, efektler statik', async ({ page }) => {
-    test.skip(isRemote, 'styleguide yalnızca dev build\'de var');
+    test.skip(isRemote, "styleguide yalnızca dev build'de var");
     await page.goto('/_styleguide');
     await page.waitForLoadState('networkidle');
 
@@ -53,7 +53,7 @@ test.describe('prefers-reduced-motion: no-preference', () => {
     await expect(page.locator('html')).toHaveClass(/lenis/);
   });
 
-  test("/panel rotalarında Lenis kapalı (yerel kaydırma)", async ({ page }) => {
+  test('/panel rotalarında Lenis kapalı (yerel kaydırma)', async ({ page }) => {
     await page.goto('/panel');
     await page.waitForLoadState('networkidle');
     await expect(page.locator('html')).not.toHaveClass(/lenis/);

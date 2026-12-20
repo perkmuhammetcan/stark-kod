@@ -26,7 +26,8 @@ test('sayfalarda CSP ihlali ve konsol hatası yok, uygulama hidrasyonu tamam', a
   });
   for (const path of PAGES) {
     await page.goto(path);
-    await expect(page.locator('[ng-version]'), path).toHaveCount(1);
+    await expect(page.locator('sk-root[ng-version]'), path).toBeAttached();
+    await page.waitForLoadState('networkidle');
   }
   await page.goto('/panel/giris');
   await expect(page.getByRole('heading', { name: 'Yönetici girişi' })).toBeVisible();

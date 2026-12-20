@@ -41,6 +41,8 @@ test.describe('çapa bağlantıları', () => {
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
+    // Hidrasyon bitmeden tıklanırsa yönlendirme kaçabilir (prod'da sayfa çok hızlı gelir).
+    await page.waitForLoadState('networkidle');
     await page.locator('a[href$="#akilli-tarim"]').first().click();
     await expect(page).toHaveURL(/#akilli-tarim$/);
     await page.waitForTimeout(1500);
@@ -104,7 +106,7 @@ test.describe('klavye', () => {
 });
 
 test.describe('konum', () => {
-  test('Google script\'i yüklenmez; Teknopark İstanbul yol tarifi bağlantısı var', async ({
+  test("Google script'i yüklenmez; Teknopark İstanbul yol tarifi bağlantısı var", async ({
     page,
     baseURL,
   }) => {

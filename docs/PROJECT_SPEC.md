@@ -975,12 +975,14 @@ paneli doldur. Playwright ile giriş akışını ve panelin ekran görüntüleri
 - Yayın öncesi kontrol listesi: Lighthouse, a11y, güvenlik başlıkları (securityheaders.com), 404, sitemap, OG önizlemesi, KVKK metinleri, tüm `TODO(STARK)` işaretlerinin kapatılması
 
 **Kabul kriterleri**
-- [ ] `https://DOMAIN` açılıyor, tüm sayfalar prerender edilmiş hâliyle geliyor
-- [ ] `https://DOMAIN/api/health` → `ok` (rewrite + container çalışıyor)
-- [ ] Prod'da analitik veri akıyor, panel prod verisini gösteriyor
-- [ ] Lighthouse (mobil, prod): §14.3 hedefleri karşılanıyor
-- [ ] Repoda hiçbir gizli anahtar yok (`git log` taraması dahil)
-- [ ] `TODO(STARK)` sayısı 0 veya kalanlar bilinçli olarak listelenmiş
+- [x] `https://DOMAIN` açılıyor, tüm sayfalar prerender edilmiş hâliyle geliyor (şimdilik `stark-kod-web.vercel.app`, karar 0007)
+- [x] `https://DOMAIN/api/health` → `ok` (rewrite + container çalışıyor)
+- [x] Prod'da analitik veri akıyor, panel prod verisini gösteriyor
+- [x] Lighthouse (mobil, prod): §14.3 hedefleri karşılanıyor
+- [x] Repoda hiçbir gizli anahtar yok (`git log` taraması dahil)
+- [x] `TODO(STARK)` sayısı 0 veya kalanlar bilinçli olarak listelenmiş (karar 0007)
+
+> Faz 5 tamamlandı (2026-12-20). Alan adı bağlama ve `www` yönlendirmesi alan adı alınınca yapılacak; ayrıntılar `docs/decisions/0007-faz5-kararlari.md`.
 
 **🟢 Claude Code Promptu — Faz 5**
 ```

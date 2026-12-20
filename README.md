@@ -133,4 +133,4 @@ Proje, [şartnamedeki](docs/PROJECT_SPEC.md#16-fazlar) fazlara göre ilerler. Du
 - [x] Faz 2 — Kurumsal sayfalar ve Google Maps
 - [x] Faz 3 — Supabase şeması, .NET API ve ziyaretçi izleme
 - [x] Faz 4 — Yönetici girişi ve analitik paneli
-- [ ] Faz 5 — Vercel'e dağıtım ve yayın
+- [x] Faz 5 — Vercel'e dağıtım ve yayın (https://stark-kod-web.vercel.app)
