@@ -216,6 +216,7 @@ import { LocationCard } from '../ui/location-card';
             <div skContainer class="flex flex-col gap-12">
               <sk-section-heading
                 skReveal
+                align="center"
                 [eyebrow]="t('FTF özellikleri', 'FTF features')"
                 [title]="t('Tek uygulama, altı temel özellik', 'One app, six core features')"
                 [description]="
