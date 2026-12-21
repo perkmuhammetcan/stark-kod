@@ -11,9 +11,11 @@ import { MotionPreferences } from '../../core/motion/motion-preferences';
 @Directive({ selector: '[skMagnet]' })
 export class MagnetDirective {
   /** Öğenin çevresinde çekimin başladığı ek alan (px). */
-  readonly magnetPadding = input(60);
+  readonly magnetPadding = input(8);
   /** Büyük değer = daha zayıf çekim. */
-  readonly magnetStrength = input(4);
+  readonly magnetStrength = input(12);
+  /** Her eksende en fazla kayma (px); hareket abartısız kalsın diye sınırlanır. */
+  readonly magnetMax = input(3);
 
   constructor() {
     const el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -45,8 +47,10 @@ export class MagnetDirective {
           if (Math.abs(dx) < rect.width / 2 + pad && Math.abs(dy) < rect.height / 2 + pad) {
             active = true;
             const s = this.magnetStrength();
+            const max = this.magnetMax();
+            const clamp = (v: number) => Math.max(-max, Math.min(max, v / s));
             el.style.transition = 'transform 0.3s var(--ease-out-quart)';
-            el.style.transform = `translate3d(${dx / s}px, ${dy / s}px, 0)`;
+            el.style.transform = `translate3d(${clamp(dx)}px, ${clamp(dy)}px, 0)`;
           } else {
             reset();
           }
