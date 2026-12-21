@@ -94,12 +94,6 @@ export const PRIVACY: LegalDoc = {
       ],
     },
     {
-      title: 'Harita',
-      paragraphs: [
-        "İletişim sayfasındaki harita Google Maps tarafından sağlanır ve yalnızca harita görünür olduğunda yüklenir. Bu noktada Google'ın gizlilik koşulları geçerlidir.",
-      ],
-    },
-    {
       title: 'İletişim',
       paragraphs: [
         'Gizlilikle ilgili sorularınız için iletişim sayfamızdaki formu kullanabilirsiniz.',
