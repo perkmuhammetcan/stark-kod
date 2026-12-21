@@ -19,6 +19,9 @@ const env = {
   siteUrl: (read('SITE_URL') || 'http://localhost:4200').replace(/\/+$/, ''),
   supabaseUrl: read('SUPABASE_URL'),
   supabasePublishableKey: read('SUPABASE_PUBLISHABLE_KEY'),
+  sentryDsn: read('SENTRY_DSN_WEB'),
+  sentryEnvironment: read('VERCEL_ENV') || 'development',
+  release: read('VERCEL_GIT_COMMIT_SHA').slice(0, 12),
 };
 
 const out = `// OTOMATİK ÜRETİLDİ — scripts/write-env.mjs. Elle düzenlemeyin; git'e girmez.

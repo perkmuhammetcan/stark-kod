@@ -15,6 +15,9 @@ builder.WebHost.ConfigurePort(builder.Configuration);
 builder.WebHost.ConfigureKestrel(o => o.Limits.MaxRequestBodySize = 64 * 1024);
 builder.Services.Configure<FormOptions>(o => o.MultipartBodyLengthLimit = 64 * 1024);
 
+// Sentry hata takibi; SENTRY_DSN yoksa kapalı (karar 0014).
+builder.AddErrorMonitoring();
+
 builder.Services.AddProblemDetails();
 // Okunamayan/bozuk gövde her ortamda 400 ProblemDetails olsun (Development'ta 500'e dönmesin).
 builder.Services.Configure<RouteHandlerOptions>(o => o.ThrowOnBadRequest = false);

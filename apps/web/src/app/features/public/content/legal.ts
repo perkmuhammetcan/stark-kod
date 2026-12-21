@@ -49,6 +49,7 @@ export const KVKK: LegalDoc = {
       paragraphs: [
         // TODO(STARK): yurt dışı aktarımı ve hukuki dayanağı (ör. Vercel, Supabase)
         'Verileriniz, hizmet aldığımız barındırma ve veritabanı sağlayıcılarının sunucularında saklanır.',
+        "Sitede bir yazılım hatası oluştuğunda, hatanın teknik ayrıntıları (hata mesajı, sayfa yolu, tarayıcı türü) hata takibi hizmeti Sentry'ye iletilir. Bu kayıtlarda adınız, e-posta adresiniz, form içerikleriniz ve IP adresiniz yer almaz.",
       ],
     },
     {
@@ -83,6 +84,13 @@ export const PRIVACY: LegalDoc = {
       paragraphs: [
         'Hangi sayfaların görüntülendiğini ve hangi bağlantılara tıklandığını, sitemizi geliştirmek için kendi sistemimizde sayarız. Üçüncü taraf analitik hizmeti kullanmayız ve form alanlarına yazdıklarınızı izlemeyiz.',
         'IP adresiniz saklanmaz. Aynı gün içindeki ziyaretleri birleştirmek için her gün değişen bir anahtarla tek yönlü özet üretilir; günler arasında takip yapılamaz.',
+      ],
+    },
+    {
+      title: 'Hata kayıtları',
+      paragraphs: [
+        'Sitenin düzgün çalıştığından emin olmak için yazılım hatalarını Sentry hizmetiyle kaydederiz. Bir hata oluştuğunda yalnızca teknik ayrıntılar gönderilir: hata mesajı, hatanın oluştuğu sayfa yolu, tarayıcı ve işletim sistemi türü.',
+        'Bu kayıtlara adınız, e-posta adresiniz, form alanlarına yazdıklarınız, çerezler ve IP adresiniz eklenmez. Hata takibi çerez kullanmaz.',
       ],
     },
     {

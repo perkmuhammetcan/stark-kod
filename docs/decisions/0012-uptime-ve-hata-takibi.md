@@ -11,5 +11,5 @@ Tarih: 2026-12-20
    - Alan adı alınınca `SITE` değeri güncellenir.
 2. **Hata takibi şimdilik Vercel'de.** API'nin yakalanmayan hataları ProblemDetails olarak döner ve
    Vercel çalışma zamanı loglarında görünür (stark-kod-api → Logs / Observability).
-3. **Ertelendi: tarayıcı tarafı hata takibi (Sentry vb.).** Kullanıcının bir hesap açması ve DSN
+3. **Tarayıcı ve API hata takibi: Sentry — karar 0014 ile eklendi.** (Önceki not:) Kullanıcının bir hesap açması ve DSN
    vermesi gerekir; KVKK metnine ve CSP'ye (`connect-src`) ekleme ister. Karar verilince eklenecek.
