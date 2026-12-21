@@ -51,7 +51,7 @@ import { FTF_CONTENT } from '../content/ftf';
             </p>
           </div>
           <!-- İlerleme: yalnızca sabitlenmiş (pin) modda anlamlı; dekoratif -->
-          <div aria-hidden="true" class="hidden w-72 flex-col gap-2 lg:flex">
+          <div aria-hidden="true" class="hidden w-72 flex-col gap-2 lg:flex min-[110rem]:hidden">
             <div class="flex justify-between gap-4 text-xs font-semibold text-muted-foreground">
               @for (step of steps; track step.id) {
                 <span>{{ step.label }}</span>
@@ -65,11 +65,11 @@ import { FTF_CONTENT } from '../content/ftf';
 
         <ol
           #track
-          class="grid gap-4 md:grid-cols-3 [.is-pinned_&]:flex [.is-pinned_&]:w-max [.is-pinned_&]:gap-6"
+          class="grid gap-4 md:grid-cols-3 min-[110rem]:flex min-[110rem]:w-max min-[110rem]:gap-6 min-[110rem]:self-center [.is-pinned_&]:flex [.is-pinned_&]:w-max [.is-pinned_&]:gap-6"
         >
           @for (step of steps; track step.id; let i = $index) {
             <li
-              class="relative flex flex-col gap-5 rounded-2xl bg-card p-6 ring-1 ring-foreground/10 sm:p-8 [.is-pinned_&]:w-[min(34rem,70vw)] [.is-pinned_&]:min-h-80"
+              class="relative flex flex-col gap-5 rounded-2xl bg-card p-6 ring-1 ring-foreground/10 sm:p-8 min-[110rem]:min-h-80 min-[110rem]:w-[34rem] [.is-pinned_&]:w-[min(34rem,70vw)] [.is-pinned_&]:min-h-80"
             >
               <div class="flex items-center justify-between">
                 <span
@@ -123,29 +123,33 @@ export class FtfFlow {
         const barEl = this.bar().nativeElement;
         const mm = gsap.matchMedia();
 
-        mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
-          pinEl.classList.add('is-pinned');
-          // Şerit, sağ kenarı içerik alanının sağ kenarına (sol boşlukla simetrik) gelene kadar kayar;
-          // böylece son kart tamamen görünür. offsetLeft transform'dan etkilenmez.
-          const distance = () =>
-            Math.max(0, trackEl.scrollWidth - (pinEl.clientWidth - 2 * trackEl.offsetLeft));
+        // ≥110rem: üç kart (3×34rem + 2×1.5rem) ekrana sığar; şerit kaydırılmadan, ortalı ve sabit durur.
+        mm.add(
+          '(min-width: 1024px) and (max-width: 109.99rem) and (prefers-reduced-motion: no-preference)',
+          () => {
+            pinEl.classList.add('is-pinned');
+            // Şerit, sağ kenarı içerik alanının sağ kenarına (sol boşlukla simetrik) gelene kadar kayar;
+            // böylece son kart tamamen görünür. offsetLeft transform'dan etkilenmez.
+            const distance = () =>
+              Math.max(0, trackEl.scrollWidth - (pinEl.clientWidth - 2 * trackEl.offsetLeft));
 
-          const tl = gsap.timeline({
-            defaults: { ease: 'none' },
-            scrollTrigger: {
-              trigger: pinEl,
-              start: 'top top',
-              end: () => `+=${distance()}`,
-              pin: true,
-              scrub: 0.6,
-              invalidateOnRefresh: true,
-            },
-          });
-          tl.fromTo(trackEl, { x: 0 }, { x: () => -distance() }, 0);
-          tl.fromTo(barEl, { scaleX: 0.04 }, { scaleX: 1 }, 0);
+            const tl = gsap.timeline({
+              defaults: { ease: 'none' },
+              scrollTrigger: {
+                trigger: pinEl,
+                start: 'top top',
+                end: () => `+=${distance()}`,
+                pin: true,
+                scrub: 0.6,
+                invalidateOnRefresh: true,
+              },
+            });
+            tl.fromTo(trackEl, { x: 0 }, { x: () => -distance() }, 0);
+            tl.fromTo(barEl, { scaleX: 0.04 }, { scaleX: 1 }, 0);
 
-          return () => pinEl.classList.remove('is-pinned');
-        });
+            return () => pinEl.classList.remove('is-pinned');
+          },
+        );
         revert = () => mm.revert();
       });
     });

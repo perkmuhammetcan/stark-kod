@@ -343,7 +343,7 @@ Menü: **Ana Sayfa · Hakkımızda · Ürünlerimiz (açılır: FTF) · İletiş
    - Kâr paneli
    - "Ne ekmeliyim?"
    - Uydu ile tarla takibi
-7. **FTF nasıl çalışır?:** ScrollTrigger ile pinlenmiş, yatay ilerleyen 3 adım: *Tarlayı tanı → Durumu izle → Seçenekleri gör*. Masaüstünde yatay kaydırma, mobilde dikey kart dizisi.
+7. **FTF nasıl çalışır?:** ScrollTrigger ile pinlenmiş, yatay ilerleyen 3 adım: *Tarlayı tanı → Durumu izle → Seçenekleri gör*. Masaüstünde yatay kaydırma, mobilde dikey kart dizisi. Üç kartın tamamının sığdığı çok geniş ekranlarda (≥110rem) kaydırma yapılmaz; kartlar ortalı ve sabit durur.
 8. **Neden Stark Kod?:** 3–4 ilke (ör. yerli geliştirme, güvenlik, sahada test edilmiş ürün, Teknopark Ar-Ge ekosistemi) + CountUp ile 3–4 metrik (örnek değerler `TODO(STARK)` olarak işaretlenir).
 9. **Konum önizlemesi:** küçük konum kartı + "Yol tarifi al".
 10. **CTA bandı:** "FTF'yi tarlanız için konuşalım" + iletişim butonu.
