@@ -17,6 +17,7 @@ import { PageHeader } from '../ui/page-header';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <sk-page-header
+      align="center"
       [eyebrow]="t('Haberler', 'News')"
       [title]="title"
       [lead]="
