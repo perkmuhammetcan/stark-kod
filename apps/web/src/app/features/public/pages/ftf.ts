@@ -128,7 +128,7 @@ import { FtfMockup } from '../ui/ftf-mockup';
     <!-- 2. Hangi problemi çözüyor? -->
     <section aria-labelledby="problem" class="py-20 sm:py-28">
       <div skContainer class="flex flex-col gap-12">
-        <div skReveal class="flex max-w-3xl flex-col gap-4">
+        <div skReveal class="mx-auto flex max-w-3xl flex-col items-center gap-4 text-center">
           <p class="text-sm font-semibold tracking-[0.12em] text-highlight uppercase">Problem</p>
           <h2 id="problem" class="text-display-lg text-balance">
             {{ t('Hangi problemi çözüyor?', 'What problem does it solve?') }}
@@ -315,6 +315,7 @@ import { FtfMockup } from '../ui/ftf-mockup';
           <div skContainer class="flex flex-col gap-12">
             <sk-section-heading
               skReveal
+              align="center"
               [eyebrow]="t('Kimler için?', 'Who is it for?')"
               [title]="audienceTitle"
             />
@@ -335,6 +336,7 @@ import { FtfMockup } from '../ui/ftf-mockup';
           <div skContainer class="flex flex-col gap-12">
             <sk-section-heading
               skReveal
+              align="center"
               [eyebrow]="t('Arayüz', 'Interface')"
               [title]="galleryTitle"
               [description]="
