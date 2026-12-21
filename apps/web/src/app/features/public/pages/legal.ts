@@ -22,7 +22,7 @@ import { PageHeader } from '../ui/page-header';
       <p class="text-sm text-muted-foreground">Sürüm: {{ doc().updated }}</p>
     </sk-page-header>
     <div skContainer class="py-16 sm:py-20">
-      <article class="flex max-w-[68ch] flex-col gap-10">
+      <article class="mx-auto flex max-w-[68ch] flex-col gap-10 text-center">
         @for (section of doc().sections; track section.title; let i = $index) {
           <section [attr.aria-labelledby]="'bolum-' + i" class="flex flex-col gap-3">
             <h2 [id]="'bolum-' + i" class="text-display-sm">{{ section.title }}</h2>
