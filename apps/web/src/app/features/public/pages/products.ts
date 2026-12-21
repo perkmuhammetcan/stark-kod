@@ -37,6 +37,7 @@ import { PageHeader } from '../ui/page-header';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <sk-page-header
+      align="center"
       [eyebrow]="t('Ürünlerimiz', 'Products')"
       [title]="t('Stark Kod ürünleri', 'Stark Kod products')"
       [lead]="

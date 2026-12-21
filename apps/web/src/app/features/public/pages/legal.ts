@@ -13,7 +13,12 @@ import { PageHeader } from '../ui/page-header';
   imports: [Container, PageHeader],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <sk-page-header [title]="doc().title" [lead]="doc().intro" [crumbs]="[{ label: doc().title }]">
+    <sk-page-header
+      align="center"
+      [title]="doc().title"
+      [lead]="doc().intro"
+      [crumbs]="[{ label: doc().title }]"
+    >
       <p class="text-sm text-muted-foreground">Sürüm: {{ doc().updated }}</p>
     </sk-page-header>
     <div skContainer class="py-16 sm:py-20">
