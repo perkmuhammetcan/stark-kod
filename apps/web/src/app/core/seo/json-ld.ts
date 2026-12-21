@@ -3,13 +3,14 @@
  * Organization + LocalBusiness her zaman STARK KOD'dur. FTF yalnızca SoftwareApplication'dır.
  */
 import { environment } from '../../../environments/environment';
-import { COMPANY } from '../../features/public/content/company';
+import { type Lang, localizePath } from '../i18n/i18n';
+import { COMPANY, COMPANY_TEXT } from '../../features/public/content/company';
 import { FTF } from '../../features/public/content/ftf';
 
 const site = () => environment.siteUrl;
 const orgId = () => `${site()}/#organization`;
 
-export function organizationJsonLd(): object {
+export function organizationJsonLd(lang: Lang = 'tr'): object {
   const { address } = COMPANY;
   return {
     '@context': 'https://schema.org',
@@ -20,7 +21,7 @@ export function organizationJsonLd(): object {
     url: `${site()}/`,
     logo: `${site()}/brand/stark-kod/stark-kod-logo.svg`,
     image: `${site()}/og/stark-kod.png`,
-    description: COMPANY.shortDescription,
+    description: COMPANY_TEXT[lang].shortDescription,
     ...(COMPANY.foundingYear ? { foundingDate: String(COMPANY.foundingYear) } : {}),
     address: {
       '@type': 'PostalAddress',
@@ -36,18 +37,24 @@ export function organizationJsonLd(): object {
   };
 }
 
-export function ftfJsonLd(): object {
+export function ftfJsonLd(lang: Lang = 'tr'): object {
+  const en = lang === 'en';
   return {
     '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',
     name: FTF.name,
     alternateName: FTF.shortName,
     applicationCategory: 'BusinessApplication',
-    applicationSubCategory: 'Tarım teknolojisi ve finans',
+    applicationSubCategory: en
+      ? 'Agricultural technology and finance'
+      : 'Tarım teknolojisi ve finans',
     operatingSystem: 'Web',
-    description: `${FTF.tagline}.`,
-    url: `${site()}/urunler/farm-technology-and-finance`,
+    description: en
+      ? 'A decision support app for agricultural technology and finance.'
+      : `${FTF.tagline}.`,
+    url: `${site()}${localizePath('/urunler/farm-technology-and-finance', lang)}`,
     ...(FTF.appUrl ? { installUrl: FTF.appUrl } : {}),
+    // Uygulamanın kendi arayüzü Türkçedir.
     inLanguage: 'tr',
     publisher: { '@id': orgId() },
     creator: { '@id': orgId() },
@@ -73,6 +80,7 @@ export function newsArticleJsonLd(post: {
   summary: string;
   date: string;
   path: string;
+  lang: Lang;
 }): object {
   return {
     '@context': 'https://schema.org',
@@ -80,7 +88,7 @@ export function newsArticleJsonLd(post: {
     headline: post.title,
     description: post.summary,
     datePublished: `${post.date}T09:00:00+03:00`,
-    inLanguage: 'tr',
+    inLanguage: post.lang,
     mainEntityOfPage: `${site()}${post.path}`,
     image: [`${site()}/og/stark-kod.png`],
     author: { '@id': orgId() },

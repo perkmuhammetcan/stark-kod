@@ -4,6 +4,7 @@ import { ActivatedRouteSnapshot, NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
+import { alternatesOf, langOfPath } from '../i18n/i18n';
 import { organizationJsonLd } from './json-ld';
 
 /** Bir sayfanın SEO bilgisi — rota `data.seo` ile verilir (spec §8.3). */
@@ -56,12 +57,14 @@ export class SeoService {
     const url = absoluteUrl(seo.path);
     const image = absoluteUrl(seo.image ?? DEFAULT_IMAGE);
     const title = this.title.getTitle();
+    const lang = langOfPath(seo.path);
+    this.document.documentElement.setAttribute('lang', lang);
 
     this.setName('description', seo.description);
     this.setName('robots', seo.noindex ? 'noindex, nofollow' : 'index, follow');
     this.setProperty('og:type', 'website');
     this.setProperty('og:site_name', SITE_NAME);
-    this.setProperty('og:locale', 'tr_TR');
+    this.setProperty('og:locale', lang === 'en' ? 'en_US' : 'tr_TR');
     this.setProperty('og:title', title);
     this.setProperty('og:description', seo.description);
     this.setProperty('og:url', url);
@@ -75,7 +78,8 @@ export class SeoService {
     this.setName('twitter:image', image);
 
     this.setCanonical(seo.noindex ? null : url);
-    this.setJsonLd(seo.noindex ? [] : [organizationJsonLd(), ...(seo.jsonLd ?? [])]);
+    this.setAlternates(seo.noindex ? null : alternatesOf(seo.path));
+    this.setJsonLd(seo.noindex ? [] : [organizationJsonLd(lang), ...(seo.jsonLd ?? [])]);
   }
 
   private setName(name: string, content: string): void {
@@ -99,6 +103,22 @@ export class SeoService {
       head.appendChild(link);
     }
     link.setAttribute('href', url);
+  }
+
+  /** hreflang: iki dildeki karşılıklar + x-default (Türkçe). İngilizcesi olmayan sayfada yalnızca tr. */
+  private setAlternates(alt: { tr: string; en: string | null } | null): void {
+    const head = this.document.head;
+    head.querySelectorAll('link[rel="alternate"][hreflang]').forEach((l) => l.remove());
+    if (!alt) return;
+    const pairs: [string, string][] = [['tr', alt.tr]];
+    if (alt.en) pairs.push(['en', alt.en], ['x-default', alt.tr]);
+    for (const [hreflang, path] of pairs) {
+      const link = this.document.createElement('link');
+      link.setAttribute('rel', 'alternate');
+      link.setAttribute('hreflang', hreflang);
+      link.setAttribute('href', absoluteUrl(path));
+      head.appendChild(link);
+    }
   }
 
   private setJsonLd(items: object[]): void {

@@ -1,4 +1,6 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+
+import { LangService } from '../../core/i18n/i18n';
 
 /**
  * FTF ürün logosu: işaret (SVG) + "Farm Technology And Finance" yazısı.
@@ -14,7 +16,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
     class: 'inline-flex items-center gap-3',
     role: 'img',
     '[attr.aria-label]':
-      "byline() ? 'Farm Technology And Finance — bir Stark Kod ürünü' : 'Farm Technology And Finance'",
+      "byline() ? 'Farm Technology And Finance — ' + bylineText : 'Farm Technology And Finance'",
   },
   template: `
     <svg
@@ -68,7 +70,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
         <span class="text-(--ftf-logo-ink)">Finance</span>
       </span>
       @if (byline()) {
-        <span class="text-xs font-medium text-muted-foreground">Bir Stark Kod ürünü</span>
+        <span class="text-xs font-medium text-muted-foreground">{{ bylineText }}</span>
       }
     </span>
   `,
@@ -76,6 +78,10 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 export class FtfWordmark {
   readonly size = input(44);
   readonly byline = input(true);
+  protected readonly bylineText = inject(LangService).t(
+    'Bir Stark Kod ürünü',
+    'A Stark Kod product',
+  );
 
   /** [x, y, kenar] — orijinal logodaki dijital kareler. */
   protected readonly squares: readonly (readonly [number, number, number])[] = [

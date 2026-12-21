@@ -28,6 +28,7 @@ import {
   type ContactMessage,
   type ContactTopic,
 } from '../../../core/api/contact.service';
+import { LangService } from '../../../core/i18n/i18n';
 import { Button } from '../../../shared/ui/button';
 import { Container } from '../../../shared/ui/container';
 import { Checkbox, FormField, Input, Select, Textarea } from '../../../shared/ui/form-controls';
@@ -49,6 +50,13 @@ const EMPTY: ContactModel = {
   message: '',
   consent: false,
   website: '',
+};
+
+const TOPIC_EN: Record<ContactTopic, string> = {
+  genel: 'General',
+  'ftf-demo': 'FTF Demo Request',
+  'is-birligi': 'Partnership',
+  kariyer: 'Careers',
 };
 
 const isTopic = (v: string | undefined): v is ContactTopic =>
@@ -80,13 +88,21 @@ const isTopic = (v: string | undefined): v is ContactTopic =>
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <sk-page-header
-      eyebrow="İletişim"
-      title="Bize ulaşın"
-      lead="Sorularınız, iş birliği teklifleriniz ve FTF demo talepleriniz için formu doldurun; en kısa sürede dönüş yapalım."
-      [crumbs]="[{ label: 'İletişim' }]"
+      [eyebrow]="t('İletişim', 'Contact')"
+      [title]="t('Bize ulaşın', 'Get in touch')"
+      [lead]="
+        t(
+          'Sorularınız, iş birliği teklifleriniz ve FTF demo talepleriniz için formu doldurun; en kısa sürede dönüş yapalım.',
+          'Fill in the form for questions, partnership proposals and FTF demo requests; we will get back to you as soon as possible.'
+        )
+      "
+      [crumbs]="[{ label: t('İletişim', 'Contact') }]"
     />
 
-    <section aria-label="İletişim formu ve bilgileri" class="py-16 sm:py-24">
+    <section
+      [attr.aria-label]="t('İletişim formu ve bilgileri', 'Contact form and details')"
+      class="py-16 sm:py-24"
+    >
       <div skContainer class="grid gap-12 lg:grid-cols-12">
         <!-- Stark Kod iletişim kartı -->
         <aside aria-labelledby="iletisim-bilgileri" class="flex flex-col gap-6 lg:col-span-4">
@@ -126,16 +142,26 @@ const isTopic = (v: string | undefined): v is ContactTopic =>
               >
                 <svg [lucideIcon]="icons.external" class="size-5 shrink-0 text-primary" />
                 {{ s.label }}
-                <span class="sr-only">(yeni sekmede açılır)</span>
+                <span class="sr-only">{{
+                  t('(yeni sekmede açılır)', '(opens in a new tab)')
+                }}</span>
               </a>
             }
           </address>
           <p class="text-sm text-muted-foreground">
-            Kişisel verileriniz
-            <a routerLink="/kvkk" class="font-medium text-foreground underline underline-offset-4"
-              >KVKK Aydınlatma Metni</a
-            >
-            kapsamında işlenir.
+            @if (en) {
+              Your personal data is processed under our
+              <a routerLink="/kvkk" class="font-medium text-foreground underline underline-offset-4"
+                >KVKK Privacy Notice</a
+              >
+              (in Turkish).
+            } @else {
+              Kişisel verileriniz
+              <a routerLink="/kvkk" class="font-medium text-foreground underline underline-offset-4"
+                >KVKK Aydınlatma Metni</a
+              >
+              kapsamında işlenir.
+            }
           </p>
         </aside>
 
@@ -153,9 +179,16 @@ const isTopic = (v: string | undefined): v is ContactTopic =>
               >
                 <svg [lucideIcon]="icons.check" class="size-6" />
               </span>
-              <h2 class="text-display-sm">Mesajınız alındı</h2>
+              <h2 class="text-display-sm">
+                {{ t('Mesajınız alındı', 'Your message has been received') }}
+              </h2>
               <p class="text-muted-foreground">
-                Teşekkür ederiz. Ekibimiz en kısa sürede size dönüş yapacak.
+                {{
+                  t(
+                    'Teşekkür ederiz. Ekibimiz en kısa sürede size dönüş yapacak.',
+                    'Thank you. Our team will get back to you as soon as possible.'
+                  )
+                }}
               </p>
               <button
                 skButton
@@ -164,7 +197,7 @@ const isTopic = (v: string | undefined): v is ContactTopic =>
                 (click)="reset()"
                 data-track="contact-new-message"
               >
-                Yeni mesaj gönder
+                {{ t('Yeni mesaj gönder', 'Send a new message') }}
               </button>
             </div>
           } @else {
@@ -175,12 +208,17 @@ const isTopic = (v: string | undefined): v is ContactTopic =>
               aria-describedby="form-not"
             >
               <p id="form-not" class="text-sm text-muted-foreground sm:col-span-2">
-                <span class="text-destructive" aria-hidden="true">*</span> ile işaretli alanlar
-                zorunludur.
+                @if (en) {
+                  Fields marked with <span class="text-destructive" aria-hidden="true">*</span> are
+                  required.
+                } @else {
+                  <span class="text-destructive" aria-hidden="true">*</span> ile işaretli alanlar
+                  zorunludur.
+                }
               </p>
 
               <sk-form-field
-                label="Ad Soyad"
+                [label]="t('Ad Soyad', 'Full name')"
                 for="c-name"
                 [required]="true"
                 [error]="errorOf('name')"
@@ -197,7 +235,7 @@ const isTopic = (v: string | undefined): v is ContactTopic =>
               </sk-form-field>
 
               <sk-form-field
-                label="E-posta"
+                [label]="t('E-posta', 'Email')"
                 for="c-email"
                 [required]="true"
                 [error]="errorOf('email')"
@@ -215,9 +253,9 @@ const isTopic = (v: string | undefined): v is ContactTopic =>
               </sk-form-field>
 
               <sk-form-field
-                label="Kurum"
+                [label]="t('Kurum', 'Organisation')"
                 for="c-org"
-                hint="İsteğe bağlı"
+                [hint]="t('İsteğe bağlı', 'Optional')"
                 [error]="errorOf('organization')"
               >
                 <input
@@ -230,7 +268,7 @@ const isTopic = (v: string | undefined): v is ContactTopic =>
                 />
               </sk-form-field>
 
-              <sk-form-field label="Konu" for="c-topic" [required]="true">
+              <sk-form-field [label]="t('Konu', 'Topic')" for="c-topic" [required]="true">
                 <div class="relative">
                   <select skSelect id="c-topic" [formField]="f.topic">
                     @for (t of topics; track t.slug) {
@@ -246,7 +284,7 @@ const isTopic = (v: string | undefined): v is ContactTopic =>
 
               <sk-form-field
                 class="sm:col-span-2"
-                label="Mesajınız"
+                [label]="t('Mesajınız', 'Your message')"
                 for="c-message"
                 [required]="true"
                 [error]="errorOf('message')"
@@ -266,7 +304,7 @@ const isTopic = (v: string | undefined): v is ContactTopic =>
                 aria-hidden="true"
                 class="pointer-events-none absolute top-0 left-0 -z-10 size-px overflow-hidden opacity-0"
               >
-                <label for="c-website">Web siteniz</label>
+                <label for="c-website">{{ t('Web siteniz', 'Your website') }}</label>
                 <input
                   id="c-website"
                   type="text"
@@ -287,14 +325,25 @@ const isTopic = (v: string | undefined): v is ContactTopic =>
                     [attr.aria-describedby]="errorOf('consent') ? 'c-consent-error' : null"
                   />
                   <label for="c-consent" class="text-sm/relaxed text-foreground">
-                    <a
-                      routerLink="/kvkk"
-                      class="font-medium underline underline-offset-4 hover:text-primary"
-                      >KVKK Aydınlatma Metni</a
-                    >'ni okudum; kişisel verilerimin talebime yanıt verilmesi amacıyla işlenmesine
-                    açık rıza veriyorum.
+                    @if (en) {
+                      I have read the
+                      <a
+                        routerLink="/kvkk"
+                        class="font-medium underline underline-offset-4 hover:text-primary"
+                        >KVKK Privacy Notice</a
+                      >
+                      (in Turkish) and give my explicit consent to the processing of my personal
+                      data to respond to my request.
+                    } @else {
+                      <a
+                        routerLink="/kvkk"
+                        class="font-medium underline underline-offset-4 hover:text-primary"
+                        >KVKK Aydınlatma Metni</a
+                      >'ni okudum; kişisel verilerimin talebime yanıt verilmesi amacıyla işlenmesine
+                      açık rıza veriyorum.
+                    }
                     <span class="text-destructive" aria-hidden="true">*</span>
-                    <span class="sr-only">(zorunlu)</span>
+                    <span class="sr-only">{{ t('(zorunlu)', '(required)') }}</span>
                   </label>
                 </div>
                 @if (errorOf('consent'); as msg) {
@@ -306,7 +355,12 @@ const isTopic = (v: string | undefined): v is ContactTopic =>
 
               @if (failed()) {
                 <p role="alert" class="text-sm font-medium text-destructive sm:col-span-2">
-                  Mesajınız gönderilemedi. Lütfen biraz sonra tekrar deneyin.
+                  {{
+                    t(
+                      'Mesajınız gönderilemedi. Lütfen biraz sonra tekrar deneyin.',
+                      'Your message could not be sent. Please try again shortly.'
+                    )
+                  }}
                 </p>
               }
 
@@ -319,7 +373,7 @@ const isTopic = (v: string | undefined): v is ContactTopic =>
                   [attr.aria-busy]="pending()"
                   data-track="contact-submit"
                 >
-                  {{ pending() ? 'Gönderiliyor…' : 'Gönder' }}
+                  {{ pending() ? t('Gönderiliyor…', 'Sending…') : t('Gönder', 'Send') }}
                 </button>
               </div>
             </form>
@@ -330,7 +384,7 @@ const isTopic = (v: string | undefined): v is ContactTopic =>
 
     @defer (on immediate; hydrate on idle) {
       <div>
-        <section aria-label="Harita" class="border-t border-border">
+        <section [attr.aria-label]="t('Harita', 'Map')" class="border-t border-border">
           <sk-office-map />
         </section>
       </div>
@@ -343,7 +397,13 @@ export class ContactPage {
 
   protected readonly company = COMPANY;
   protected readonly icons = ICONS;
-  protected readonly topics = CONTACT_TOPICS;
+  private readonly i18n = inject(LangService);
+  protected readonly en = this.i18n.lang() === 'en';
+  protected readonly t = (tr: string, en: string) => this.i18n.t(tr, en);
+  protected readonly topics = CONTACT_TOPICS.map((topic) => ({
+    slug: topic.slug,
+    label: this.en ? TOPIC_EN[topic.slug] : topic.label,
+  }));
 
   private readonly contact = inject(ContactService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -351,18 +411,51 @@ export class ContactPage {
 
   protected readonly model = signal<ContactModel>({ ...EMPTY });
   protected readonly f = form(this.model, (p) => {
-    required(p.name, { message: 'Lütfen adınızı ve soyadınızı yazın.' });
-    maxLength(p.name, 120, { message: 'Ad soyad en fazla 120 karakter olabilir.' });
-    required(p.email, { message: 'Lütfen e-posta adresinizi yazın.' });
-    email(p.email, { message: 'Geçerli bir e-posta adresi yazın (ör. ad@kurum.com).' });
-    maxLength(p.organization, 160, { message: 'Kurum adı en fazla 160 karakter olabilir.' });
-    required(p.message, { message: 'Lütfen mesajınızı yazın.' });
-    minLength(p.message, 10, { message: 'Mesajınız en az 10 karakter olmalı.' });
-    maxLength(p.message, 4000, { message: 'Mesajınız en fazla 4000 karakter olabilir.' });
+    const t = this.t;
+    required(p.name, {
+      message: t('Lütfen adınızı ve soyadınızı yazın.', 'Please enter your full name.'),
+    });
+    maxLength(p.name, 120, {
+      message: t('Ad soyad en fazla 120 karakter olabilir.', 'Name can be at most 120 characters.'),
+    });
+    required(p.email, {
+      message: t('Lütfen e-posta adresinizi yazın.', 'Please enter your email address.'),
+    });
+    email(p.email, {
+      message: t(
+        'Geçerli bir e-posta adresi yazın (ör. ad@kurum.com).',
+        'Enter a valid email address (e.g. name@company.com).',
+      ),
+    });
+    maxLength(p.organization, 160, {
+      message: t(
+        'Kurum adı en fazla 160 karakter olabilir.',
+        'Organisation can be at most 160 characters.',
+      ),
+    });
+    required(p.message, { message: t('Lütfen mesajınızı yazın.', 'Please enter your message.') });
+    minLength(p.message, 10, {
+      message: t(
+        'Mesajınız en az 10 karakter olmalı.',
+        'Your message must be at least 10 characters.',
+      ),
+    });
+    maxLength(p.message, 4000, {
+      message: t(
+        'Mesajınız en fazla 4000 karakter olabilir.',
+        'Your message can be at most 4000 characters.',
+      ),
+    });
     validate(p.consent, ({ value }) =>
       value()
         ? undefined
-        : { kind: 'consent', message: 'Devam etmek için açık rıza onayı gereklidir.' },
+        : {
+            kind: 'consent',
+            message: t(
+              'Devam etmek için açık rıza onayı gereklidir.',
+              'Your explicit consent is required to continue.',
+            ),
+          },
     );
   });
 
@@ -382,7 +475,9 @@ export class ContactPage {
   protected errorOf(key: keyof ContactModel): string | null {
     const state = this.f[key]();
     if (!state.touched() || !state.invalid()) return null;
-    return state.errors()[0]?.message ?? 'Bu alanı kontrol edin.';
+    return (
+      state.errors()[0]?.message ?? this.t('Bu alanı kontrol edin.', 'Please check this field.')
+    );
   }
 
   protected async onSubmit(event: Event): Promise<void> {

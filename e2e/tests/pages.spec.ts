@@ -12,6 +12,14 @@ const PAGES = [
   "/haberler",
   "/haberler/stark-kod-web-sitesi-yayinda",
   "/haberler/ftf-web-uygulamasi-kullanimda-mobil-uygulama-yolda",
+  // İngilizce sürüm (karar 0013)
+  "/en",
+  "/en/about",
+  "/en/products",
+  "/en/products/farm-technology-and-finance",
+  "/en/news",
+  "/en/news/stark-kod-website-is-live",
+  "/en/contact",
 ];
 
 test.use({ reducedMotion: "reduce" });
@@ -142,5 +150,29 @@ test.describe("konum", () => {
       "href",
       /^https:\/\/www\.google\.com\/maps\/dir\/\?api=1&destination=Teknopark%20%C4%B0stanbul/,
     );
+  });
+});
+
+test.describe("İngilizce sürüm (karar 0013)", () => {
+  test("html lang, hreflang ve FTF ifadesi", async ({ page }) => {
+    await page.goto("/en/products/farm-technology-and-finance");
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(page.locator("main")).toContainText("A Stark Kod product");
+    await expect(page.locator('link[hreflang="tr"]')).toHaveAttribute(
+      "href",
+      /\/urunler\/farm-technology-and-finance$/,
+    );
+  });
+
+  test("dil değiştirici karşılık gelen sayfaya gider", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/hakkimizda");
+    await page.locator('[data-track="header-lang"]').click();
+    await expect(page).toHaveURL(/\/en\/about$/);
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(page.locator("main h1")).toContainText("Meet Stark Kod");
+    await page.locator('[data-track="header-lang"]').click();
+    await expect(page).toHaveURL(/\/hakkimizda$/);
+    await expect(page.locator("html")).toHaveAttribute("lang", "tr");
   });
 });

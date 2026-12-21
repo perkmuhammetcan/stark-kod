@@ -27,7 +27,7 @@
 | Konum | Teknopark İstanbul, Pendik / İstanbul |
 | Amaç | **Stark Kod'u** tanıtan ve amiral ürünü **FTF'yi** öne çıkaran **kurumsal, modern ve şık** bir web sitesi + Stark Kod'a özel **ziyaretçi analitiği paneli** |
 | Hedef kitle | FTF'nin kullanıcıları (üretim yapan çiftçiler ve tarıma yeni başlayacak çiftçi adayları), yatırımcılar, iş ortakları, olası çalışanlar |
-| Birincil dil | Türkçe (İngilizce sonraki bir fazda, bkz. §16 Faz 6) |
+| Birincil dil | Türkçe; İngilizce sürüm `/en/...` altında (KVKK, Gizlilik ve panel yalnızca Türkçe; karar 0013) |
 
 > **Kimlik ayrımı — Claude Code bunu her yerde korumalı:**
 > - **Stark Kod = şirket.** Sitenin sahibi, logosu, iletişim bilgileri, haritadaki konum, KVKK'daki veri sorumlusu, `Organization` JSON-LD, footer'daki telif ve "Hakkımızda" sayfası Stark Kod'a aittir.
@@ -1021,7 +1021,7 @@ Commit: "chore: faz 5 - vercel dağıtımı ve yayın".
 
 - **FTF uygulamasına geçiş:** FTF'nin kendi web uygulaması yayına girince ürün sayfasına "Uygulamaya Giriş" bağlantısı ve ürün durumu rozeti (beta / yayında)
 - **Yeni ürünler:** `/urunler` altında yeni ürün sayfaları (`products.ts`'e kayıt + ürün sayfası şablonu)
-- **İngilizce dil desteği:** Angular i18n veya `@jsverse/transloco`, `/en/...` rotaları, `hreflang`
+- **İngilizce dil desteği:** `/en/...` rotaları, `hreflang` — yapıldı: kütüphanesiz, sinyal tabanlı `LangService` + içerikte `Localized<T>` (karar 0013)
 - ~~**İletişim formu e-posta bildirimi** (Resend / SMTP) ve otomatik yanıt~~ — yapıldı (karar 0009, Gmail SMTP)
 - **Basit içerik yönetimi:** metinleri ve haberleri Supabase tablosundan okuyup build sırasında prerender etmek
 - **Blog / Haberler** bölümü — yapıldı: `/haberler`, içerik `news.ts` (karar 0011)

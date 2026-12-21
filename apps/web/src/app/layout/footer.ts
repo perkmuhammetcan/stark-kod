@@ -1,10 +1,11 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import { COMPANY } from '../features/public/content/company';
+import { LangService, LocalizePipe } from '../core/i18n/i18n';
+import { COMPANY, COMPANY_TEXT } from '../features/public/content/company';
 import { Container } from '../shared/ui/container';
 import { Logo } from '../shared/ui/logo';
-import { LEGAL_NAV, MAIN_NAV, type NavLink } from './navigation';
+import { legalNav, mainNav } from './navigation';
 
 /**
  * Site footer — spec §8.1 (1).
@@ -14,27 +15,31 @@ import { LEGAL_NAV, MAIN_NAV, type NavLink } from './navigation';
  */
 @Component({
   selector: 'sk-footer',
-  imports: [RouterLink, Container, Logo],
+  imports: [RouterLink, Container, Logo, LocalizePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'dark block bg-background text-foreground' },
   template: `
     <div skContainer class="grid gap-12 py-16 md:grid-cols-12 md:gap-8 lg:py-20">
       <div class="flex flex-col gap-5 md:col-span-5">
         <a
-          routerLink="/"
+          [routerLink]="'/' | loc"
           class="-m-1 self-start rounded-md p-1"
-          aria-label="Stark Kod — ana sayfa"
+          [attr.aria-label]="i18n.t('Stark Kod — ana sayfa', 'Stark Kod — home')"
           data-track="footer-logo"
         >
           <sk-logo variant="lockup" tone="dark" [height]="40" label="" />
         </a>
-        <p class="max-w-sm text-sm/relaxed text-muted-foreground">{{ company.shortDescription }}</p>
+        <p class="max-w-sm text-sm/relaxed text-muted-foreground">
+          {{ i18n.pick(companyText).shortDescription }}
+        </p>
       </div>
 
-      <nav aria-label="Site haritası" class="md:col-span-2">
-        <h2 class="mb-4 font-sans text-sm font-semibold text-foreground">Site haritası</h2>
+      <nav [attr.aria-label]="i18n.t('Site haritası', 'Sitemap')" class="md:col-span-2">
+        <h2 class="mb-4 font-sans text-sm font-semibold text-foreground">
+          {{ i18n.t('Site haritası', 'Sitemap') }}
+        </h2>
         <ul class="flex flex-col gap-1">
-          @for (item of siteLinks; track item.path) {
+          @for (item of siteLinks(); track item.path) {
             <li>
               <a
                 [routerLink]="item.path"
@@ -47,10 +52,12 @@ import { LEGAL_NAV, MAIN_NAV, type NavLink } from './navigation';
         </ul>
       </nav>
 
-      <nav aria-label="Ürünler" class="md:col-span-2">
-        <h2 class="mb-4 font-sans text-sm font-semibold text-foreground">Ürünler</h2>
+      <nav [attr.aria-label]="i18n.t('Ürünler', 'Products')" class="md:col-span-2">
+        <h2 class="mb-4 font-sans text-sm font-semibold text-foreground">
+          {{ i18n.t('Ürünler', 'Products') }}
+        </h2>
         <ul class="flex flex-col gap-1">
-          @for (item of productLinks; track item.path + item.label) {
+          @for (item of productLinks(); track item.path + item.label) {
             <li>
               <a
                 [routerLink]="item.path"
@@ -64,7 +71,9 @@ import { LEGAL_NAV, MAIN_NAV, type NavLink } from './navigation';
       </nav>
 
       <div class="md:col-span-3">
-        <h2 class="mb-4 font-sans text-sm font-semibold text-foreground">İletişim</h2>
+        <h2 class="mb-4 font-sans text-sm font-semibold text-foreground">
+          {{ i18n.t('İletişim', 'Contact') }}
+        </h2>
         <address class="flex flex-col gap-2 text-sm/relaxed text-muted-foreground not-italic">
           <span>{{ company.address.full }}</span>
           @if (company.email) {
@@ -84,15 +93,18 @@ import { LEGAL_NAV, MAIN_NAV, type NavLink } from './navigation';
               rel="noopener me"
               [class]="linkClass"
               [attr.data-track]="'footer-social-' + s.label.toLowerCase()"
-              >{{ s.label }}<span class="sr-only"> (yeni sekmede açılır)</span></a
+              >{{ s.label
+              }}<span class="sr-only">
+                {{ i18n.t('(yeni sekmede açılır)', '(opens in a new tab)') }}</span
+              ></a
             >
           }
           <a
-            routerLink="/iletisim"
+            [routerLink]="'/iletisim' | loc"
             [class]="linkClass + ' font-medium text-primary'"
             data-track="footer-contact"
           >
-            İletişim formu →
+            {{ i18n.t('İletişim formu', 'Contact form') }} →
           </a>
         </address>
       </div>
@@ -103,9 +115,12 @@ import { LEGAL_NAV, MAIN_NAV, type NavLink } from './navigation';
         skContainer
         class="flex flex-col gap-4 py-6 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between"
       >
-        <p>© {{ year }} {{ company.legalName ?? company.name }}. Tüm hakları saklıdır.</p>
+        <p>
+          © {{ year }} {{ company.legalName ?? company.name }}.
+          {{ i18n.t('Tüm hakları saklıdır.', 'All rights reserved.') }}
+        </p>
         <ul class="flex flex-wrap gap-x-6">
-          @for (link of legal; track link.path) {
+          @for (link of legal(); track link.path) {
             <li>
               <a [routerLink]="link.path" [attr.data-track]="link.track" [class]="linkClass">{{
                 link.label
@@ -118,11 +133,17 @@ import { LEGAL_NAV, MAIN_NAV, type NavLink } from './navigation';
   `,
 })
 export class Footer {
+  protected readonly i18n = inject(LangService);
   protected readonly company = COMPANY;
-  protected readonly legal = LEGAL_NAV;
+  protected readonly companyText = COMPANY_TEXT;
+  protected readonly legal = computed(() => legalNav(this.i18n.lang()));
   protected readonly year = new Date().getFullYear();
-  protected readonly siteLinks: NavLink[] = MAIN_NAV.filter((n) => !n.children);
-  protected readonly productLinks: NavLink[] = MAIN_NAV.find((n) => n.children)?.children ?? [];
+  protected readonly siteLinks = computed(() =>
+    mainNav(this.i18n.lang()).filter((n) => !n.children),
+  );
+  protected readonly productLinks = computed(
+    () => mainNav(this.i18n.lang()).find((n) => n.children)?.children ?? [],
+  );
   // min-h-11: dokunma hedefi ≥ 44px
   protected readonly linkClass =
     'inline-flex min-h-11 items-center text-sm text-muted-foreground transition-colors hover:text-foreground md:min-h-9';

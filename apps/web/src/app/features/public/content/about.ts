@@ -1,4 +1,5 @@
 /** Hakkımızda (Stark Kod) — spec §8.2. TODO(STARK): hikâye, tarihler ve ekip bilgileriyle güncelleyin. */
+import type { Localized } from '../../../core/i18n/i18n';
 import type { IconName } from '../../../shared/ui/icons';
 
 export const ABOUT = {
@@ -71,4 +72,66 @@ export const ABOUT_TIMELINE: TimelineItem[] = [
 export const ABOUT_TEKNOPARK = {
   title: 'Neden Teknopark İstanbul?',
   text: 'Teknopark İstanbul; üniversiteleri, sanayi kuruluşlarını ve girişimleri aynı yerde buluşturan bir Ar-Ge ekosistemidir. Burada olmak, ürünlerimizi araştırmacılarla, sanayiyle ve diğer teknoloji şirketleriyle yakın çalışarak geliştirmemizi sağlıyor.',
+};
+
+/** İngilizce Hakkımızda (karar 0013). */
+const ABOUT_EN = {
+  about: {
+    title: 'Stark Kod',
+    lead: 'We were founded to turn real problems in the field into software that will be used for years.',
+    story: [
+      'Stark Kod is a software startup founded at Teknopark Istanbul. Our goal is to turn processes that industries have run on paper, spreadsheets and phone calls for years into simple, reliable and measurable software.',
+      "Our first focus is agriculture. Farm Technology And Finance (FTF), which supports farmers' decisions with data from the field, is the first product developed by Stark Kod.",
+    ],
+    mission:
+      'To build long-lasting software products that grow out of real industry needs and are tested in the field.',
+    vision:
+      'To become a software company from Türkiye that is trusted in critical industries, above all agriculture and finance.',
+  },
+  values: [
+    {
+      icon: 'target',
+      title: 'Problem first',
+      text: 'We put the problem we solve at the centre, not the technology.',
+    },
+    { icon: 'shield', title: 'Trust', text: "We take care of users' data as if it were our own." },
+    {
+      icon: 'repeat',
+      title: 'Longevity',
+      text: 'We write software that can be maintained for years, not just software that works today.',
+    },
+  ] as Value[],
+  timeline: [
+    {
+      when: 'Founding',
+      title: 'Stark Kod was founded at Teknopark Istanbul',
+      text: 'The team came together to combine field experience in agriculture and finance with software.',
+    },
+    {
+      when: 'R&D',
+      title: 'Development of FTF began',
+      text: 'The problems farmers face in the field shaped the first features of the product.',
+    },
+    {
+      when: 'Launch',
+      title: 'The FTF web app is live',
+      text: 'The FTF web app is available to use; its mobile app is in development.',
+    },
+    {
+      when: 'Next',
+      title: 'New products',
+      text: 'We are planning products for other industries based on what we have learned from FTF.',
+    },
+  ] as TimelineItem[],
+  teknopark: {
+    title: 'Why Teknopark Istanbul?',
+    text: 'Teknopark Istanbul is an R&D ecosystem that brings universities, industrial companies and startups together in one place. Being here lets us develop our products by working closely with researchers, industry and other technology companies.',
+  },
+};
+
+export type AboutContent = typeof ABOUT_EN;
+
+export const ABOUT_CONTENT: Localized<AboutContent> = {
+  tr: { about: ABOUT, values: ABOUT_VALUES, timeline: ABOUT_TIMELINE, teknopark: ABOUT_TEKNOPARK },
+  en: ABOUT_EN,
 };

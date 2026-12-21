@@ -1,7 +1,8 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LucideDynamicIcon } from '@lucide/angular';
 
+import { LangService, LocalizePipe } from '../../../core/i18n/i18n';
 import { RevealDirective } from '../../../core/motion/reveal.directive';
 import { CountUp } from '../../../shared/bits/count-up';
 import { MagnetDirective } from '../../../shared/bits/magnet';
@@ -14,15 +15,8 @@ import { Container } from '../../../shared/ui/container';
 import { FtfWordmark } from '../../../shared/ui/ftf-wordmark';
 import { ICONS } from '../../../shared/ui/icons';
 import { SectionHeading } from '../../../shared/ui/section-heading';
-import { FTF, FTF_MODULES } from '../content/ftf';
-import {
-  HOME_ABOUT,
-  HOME_CTA,
-  HOME_HERO,
-  HOME_METRICS,
-  HOME_METRICS_READY,
-  HOME_PRINCIPLES,
-} from '../content/home';
+import { FTF_CONTENT } from '../content/ftf';
+import { HOME, HOME_METRICS_READY } from '../content/home';
 import { CtaBand } from '../ui/cta-band';
 import { FtfFlow } from '../ui/ftf-flow';
 import { FtfMockup } from '../ui/ftf-mockup';
@@ -57,6 +51,7 @@ import { LocationCard } from '../ui/location-card';
     FtfFlow,
     FtfMockup,
     LocationCard,
+    LocalizePipe,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -79,7 +74,7 @@ import { LocationCard } from '../ui/location-card';
       >
         <span skBadge variant="outline" class="border-foreground/25 bg-background/40 backdrop-blur">
           <svg [lucideIcon]="icons.mapPin" />
-          {{ hero.eyebrow }}
+          {{ c.hero.eyebrow }}
         </span>
         <h1
           id="hero-baslik"
@@ -88,10 +83,10 @@ import { LocationCard } from '../ui/location-card';
           [splitImmediate]="true"
           class="max-w-[18ch] text-display-2xl text-balance"
         >
-          {{ hero.title }}
+          {{ c.hero.title }}
         </h1>
         <p class="max-w-[58ch] text-lg/relaxed text-muted-foreground sm:text-xl/relaxed">
-          {{ hero.text }}
+          {{ c.hero.text }}
         </p>
         <div class="flex flex-col gap-3 sm:flex-row">
           <a
@@ -99,20 +94,20 @@ import { LocationCard } from '../ui/location-card';
             skMagnet
             variant="cta"
             size="lg"
-            routerLink="/urunler/farm-technology-and-finance"
+            [routerLink]="'/urunler/farm-technology-and-finance' | loc"
             data-track="hero-cta-explore-ftf"
           >
-            FTF'yi Keşfedin
+            {{ t("FTF'yi Keşfedin", 'Explore FTF') }}
             <svg [lucideIcon]="icons.arrowRight" />
           </a>
           <a
             skButton
             variant="outline"
             size="lg"
-            routerLink="/iletisim"
+            [routerLink]="'/iletisim' | loc"
             data-track="hero-cta-contact"
           >
-            İletişime Geçin
+            {{ t('İletişime Geçin', 'Get in Touch') }}
           </a>
         </div>
       </div>
@@ -122,23 +117,31 @@ import { LocationCard } from '../ui/location-card';
         data-track="hero-scroll-hint"
         class="mx-auto mb-8 flex flex-col items-center gap-2 rounded-md p-2 text-xs font-medium tracking-[0.12em] text-muted-foreground uppercase hover:text-foreground"
       >
-        Kaydırın
+        {{ t('Kaydırın', 'Scroll') }}
         <svg [lucideIcon]="icons.chevronDown" class="size-5 motion-safe:animate-bounce" />
       </a>
     </section>
 
     <!-- 3. Güven bandı -->
-    <section aria-label="Konum ve ekosistem" class="border-b border-border bg-surface">
+    <section
+      [attr.aria-label]="t('Konum ve ekosistem', 'Location and ecosystem')"
+      class="border-b border-border bg-surface"
+    >
       <div
         skContainer
         class="flex flex-col items-center justify-between gap-4 py-6 text-center sm:flex-row sm:text-left"
       >
         <span skBadge variant="brand">
           <svg [lucideIcon]="icons.building" />
-          Teknopark İstanbul'da
+          {{ t("Teknopark İstanbul'da", 'At Teknopark Istanbul') }}
         </span>
         <p class="text-sm text-muted-foreground">
-          Ürünlerimizi Teknopark İstanbul Ar-Ge ekosisteminde geliştiriyoruz.
+          {{
+            t(
+              'Ürünlerimizi Teknopark İstanbul Ar-Ge ekosisteminde geliştiriyoruz.',
+              "We build our products within Teknopark Istanbul's R&D ecosystem."
+            )
+          }}
         </p>
         <!-- TODO(STARK): destekçi / iş ortağı logoları gelince burada <sk-logo-loop> gösterilecek. -->
       </div>
@@ -151,14 +154,21 @@ import { LocationCard } from '../ui/location-card';
           <div skContainer class="grid gap-10 lg:grid-cols-12 lg:items-end">
             <div skReveal class="flex flex-col gap-4 lg:col-span-7">
               <p class="text-sm font-semibold tracking-[0.12em] text-highlight uppercase">
-                {{ about.eyebrow }}
+                {{ c.about.eyebrow }}
               </p>
-              <h2 id="biz-kimiz-baslik" class="text-display-lg text-balance">{{ about.title }}</h2>
+              <h2 id="biz-kimiz-baslik" class="text-display-lg text-balance">
+                {{ c.about.title }}
+              </h2>
             </div>
             <div skReveal [revealDelay]="0.1" class="flex flex-col items-start gap-6 lg:col-span-5">
-              <p class="text-lg/relaxed text-muted-foreground">{{ about.text }}</p>
-              <a skButton variant="link" routerLink="/hakkimizda" data-track="home-about-more">
-                Hakkımızda
+              <p class="text-lg/relaxed text-muted-foreground">{{ c.about.text }}</p>
+              <a
+                skButton
+                variant="link"
+                [routerLink]="'/hakkimizda' | loc"
+                data-track="home-about-more"
+              >
+                {{ t('Hakkımızda', 'About Us') }}
                 <svg [lucideIcon]="icons.arrowRight" />
               </a>
             </div>
@@ -170,45 +180,57 @@ import { LocationCard } from '../ui/location-card';
           <section aria-labelledby="ftf-vitrin-baslik" class="py-20 sm:py-28">
             <div skContainer class="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
               <div skReveal class="flex flex-col items-start gap-6">
-                <span skBadge variant="brand">Amiral ürünümüz</span>
+                <span skBadge variant="brand">{{
+                  t('Amiral ürünümüz', 'Our flagship product')
+                }}</span>
                 <sk-ftf-wordmark [size]="52" />
                 <h2 id="ftf-vitrin-baslik" class="text-display-md text-balance">
-                  {{ ftf.valueProp }}
+                  {{ ftf.text.valueProp }}
                 </h2>
-                <p class="text-lg/relaxed text-muted-foreground">{{ ftf.intro }}</p>
+                <p class="text-lg/relaxed text-muted-foreground">{{ ftf.text.intro }}</p>
                 <a
                   skButton
                   size="lg"
-                  routerLink="/urunler/farm-technology-and-finance"
+                  [routerLink]="'/urunler/farm-technology-and-finance' | loc"
                   data-track="home-ftf-explore"
                 >
-                  Ürünü İncele
+                  {{ t('Ürünü İncele', 'View the Product') }}
                   <svg [lucideIcon]="icons.arrowRight" />
                 </a>
               </div>
               <figure skReveal="fade-left" class="flex flex-col gap-3">
                 <sk-ftf-mockup view="panel" />
                 <figcaption class="text-center text-sm text-muted-foreground">
-                  FTF tarla ekranının temsili görünümü.
+                  {{
+                    t(
+                      'FTF tarla ekranının temsili görünümü.',
+                      'Illustration of the FTF field screen (the app interface is in Turkish).'
+                    )
+                  }}
                 </figcaption>
               </figure>
             </div>
           </section>
 
-          <section aria-label="FTF özellikleri" class="pb-20 sm:pb-28">
+          <section [attr.aria-label]="t('FTF özellikleri', 'FTF features')" class="pb-20 sm:pb-28">
             <div skContainer class="flex flex-col gap-12">
               <sk-section-heading
                 skReveal
-                eyebrow="FTF özellikleri"
-                title="Tek uygulama, altı temel özellik"
-                description="Hepsi aynı tarla kaydını kullanır: bilgi bir kez girilir, her kararda işe yarar."
+                [eyebrow]="t('FTF özellikleri', 'FTF features')"
+                [title]="t('Tek uygulama, altı temel özellik', 'One app, six core features')"
+                [description]="
+                  t(
+                    'Hepsi aynı tarla kaydını kullanır: bilgi bir kez girilir, her kararda işe yarar.',
+                    'They all use the same field record: information is entered once and helps with every decision.'
+                  )
+                "
               />
               <ul
                 skReveal
                 revealStagger=":scope > li"
                 class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
               >
-                @for (m of modules; track m.id) {
+                @for (m of ftf.modules; track m.id) {
                   <li
                     skSpotlight
                     class="flex flex-col gap-4 overflow-hidden rounded-2xl bg-card p-6 text-card-foreground shadow-sm ring-1 ring-foreground/[0.06] sm:p-8"
@@ -221,12 +243,12 @@ import { LocationCard } from '../ui/location-card';
                     <h3 class="text-display-sm">{{ m.title }}</h3>
                     <p class="text-base/relaxed text-muted-foreground">{{ m.summary }}</p>
                     <a
-                      [routerLink]="'/urunler/farm-technology-and-finance'"
+                      [routerLink]="'/urunler/farm-technology-and-finance' | loc"
                       [fragment]="m.id"
                       [attr.data-track]="'home-module-' + m.id"
                       class="mt-auto inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
                     >
-                      Ayrıntılar <span class="sr-only">: {{ m.title }}</span>
+                      {{ t('Ayrıntılar', 'Details') }} <span class="sr-only">: {{ m.title }}</span>
                       <svg [lucideIcon]="icons.arrowRight" class="size-4" />
                     </a>
                   </li>
@@ -244,19 +266,24 @@ import { LocationCard } from '../ui/location-card';
         <sk-ftf-flow />
 
         <!-- 8. Neden Stark Kod? -->
-        <section aria-label="Neden Stark Kod?" class="py-20 sm:py-28">
+        <section [attr.aria-label]="t('Neden Stark Kod?', 'Why Stark Kod?')" class="py-20 sm:py-28">
           <div skContainer class="flex flex-col gap-12">
             <sk-section-heading
               skReveal
-              eyebrow="Neden Stark Kod?"
-              title="Uzun ömürlü yazılım, sahada doğrulanmış ürün"
+              [eyebrow]="t('Neden Stark Kod?', 'Why Stark Kod?')"
+              [title]="
+                t(
+                  'Uzun ömürlü yazılım, sahada doğrulanmış ürün',
+                  'Long-lasting software, products proven in the field'
+                )
+              "
             />
             <ul
               skReveal
               revealStagger=":scope > li"
               class="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4"
             >
-              @for (p of principles; track p.title) {
+              @for (p of c.principles; track p.title) {
                 <li class="flex flex-col gap-3 border-t border-border pt-6">
                   <svg [lucideIcon]="icons[p.icon]" class="size-6 text-primary" />
                   <h3 class="text-display-sm">{{ p.title }}</h3>
@@ -266,7 +293,7 @@ import { LocationCard } from '../ui/location-card';
             </ul>
             @if (metricsReady) {
               <dl class="grid gap-6 rounded-2xl bg-surface p-8 sm:grid-cols-3">
-                @for (m of metrics; track m.label) {
+                @for (m of c.metrics; track m.label) {
                   <div class="flex flex-col-reverse gap-1">
                     <dt class="text-sm text-muted-foreground">{{ m.label }}</dt>
                     <dd class="font-display text-display-lg text-foreground">
@@ -289,9 +316,9 @@ import { LocationCard } from '../ui/location-card';
         <!-- 10. CTA bandı -->
         <div data-brand="ftf">
           <sk-cta-band
-            [title]="cta.title"
-            [text]="cta.text"
-            primaryLabel="Görüşme Talep Edin"
+            [title]="c.cta.title"
+            [text]="c.cta.text"
+            [primaryLabel]="t('Görüşme Talep Edin', 'Request a Meeting')"
             [primaryQuery]="{ konu: 'ftf-demo' }"
             track="home-cta-band"
           />
@@ -301,13 +328,11 @@ import { LocationCard } from '../ui/location-card';
   `,
 })
 export class HomePage {
-  protected readonly hero = HOME_HERO;
-  protected readonly about = HOME_ABOUT;
-  protected readonly ftf = FTF;
-  protected readonly modules = FTF_MODULES;
-  protected readonly principles = HOME_PRINCIPLES;
-  protected readonly metrics = HOME_METRICS;
+  private readonly i18n = inject(LangService);
+  /** Sayfa dili rotadan gelir; dil değişince rota (ve bileşen) değişir. */
+  protected readonly c = this.i18n.pick(HOME);
+  protected readonly ftf = this.i18n.pick(FTF_CONTENT);
   protected readonly metricsReady = HOME_METRICS_READY;
-  protected readonly cta = HOME_CTA;
+  protected readonly t = (tr: string, en: string) => this.i18n.t(tr, en);
   protected readonly icons = ICONS;
 }

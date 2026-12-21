@@ -1,7 +1,8 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LucideDynamicIcon } from '@lucide/angular';
 
+import { LangService } from '../../../core/i18n/i18n';
 import { RevealDirective } from '../../../core/motion/reveal.directive';
 import { Badge } from '../../../shared/ui/badge';
 import { Container } from '../../../shared/ui/container';
@@ -16,13 +17,18 @@ import { PageHeader } from '../ui/page-header';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <sk-page-header
-      eyebrow="Haberler"
-      title="Stark Kod'dan haberler"
-      lead="Şirketimizden ve ürünlerimizden duyurular."
-      [crumbs]="[{ label: 'Haberler' }]"
+      [eyebrow]="t('Haberler', 'News')"
+      [title]="title"
+      [lead]="
+        t(
+          'Şirketimizden ve ürünlerimizden duyurular.',
+          'Announcements about our company and products.'
+        )
+      "
+      [crumbs]="[{ label: t('Haberler', 'News') }]"
     />
 
-    <section aria-label="Haber listesi" class="py-16 sm:py-24">
+    <section [attr.aria-label]="t('Haber listesi', 'News list')" class="py-16 sm:py-24">
       <div skContainer>
         <ol class="grid gap-6 md:grid-cols-2">
           @for (post of posts; track post.slug) {
@@ -33,7 +39,7 @@ import { PageHeader } from '../ui/page-header';
             >
               <div class="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
                 <span skBadge [variant]="post.brand ? 'brand' : 'neutral'">{{ post.tag }}</span>
-                <time [attr.datetime]="post.date">{{ date(post.date) }}</time>
+                <time [attr.datetime]="post.date">{{ date(post.date, post.lang) }}</time>
               </div>
               <h2 class="text-display-sm text-balance">
                 <a
@@ -48,7 +54,8 @@ import { PageHeader } from '../ui/page-header';
                 aria-hidden="true"
                 class="mt-auto inline-flex items-center gap-2 text-sm font-medium text-primary"
               >
-                Devamını oku <svg [lucideIcon]="icons.arrowRight" class="size-4" />
+                {{ t('Devamını oku', 'Read more') }}
+                <svg [lucideIcon]="icons.arrowRight" class="size-4" />
               </span>
             </li>
           }
@@ -58,7 +65,10 @@ import { PageHeader } from '../ui/page-header';
   `,
 })
 export class NewsPage {
-  protected readonly posts = NEWS;
+  private readonly i18n = inject(LangService);
+  protected readonly posts = this.i18n.pick(NEWS);
+  protected readonly t = (tr: string, en: string) => this.i18n.t(tr, en);
+  protected readonly title = this.t("Stark Kod'dan haberler", 'News from Stark Kod');
   protected readonly icons = ICONS;
   protected readonly date = newsDate;
   protected readonly path = newsPath;

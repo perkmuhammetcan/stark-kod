@@ -13,7 +13,7 @@ export type MockupView = 'panel' | 'kar' | 'uyari' | 'uydu';
 @Component({
   selector: 'sk-ftf-mockup',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: '@container block', 'aria-hidden': 'true' },
+  host: { class: '@container block', 'aria-hidden': 'true', lang: 'tr' },
   template: `
     <div
       class="overflow-hidden rounded-2xl bg-card text-card-foreground shadow-xl ring-1 ring-foreground/10"

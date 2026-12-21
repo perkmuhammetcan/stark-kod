@@ -10,9 +10,10 @@ import {
 } from '@angular/core';
 import { LucideDynamicIcon } from '@lucide/angular';
 
+import { LangService } from '../../../core/i18n/i18n';
 import { loadGsap } from '../../../core/motion/gsap';
 import { ICONS } from '../../../shared/ui/icons';
-import { FTF_FLOW } from '../content/ftf';
+import { FTF_CONTENT } from '../content/ftf';
 
 /**
  * "Nasıl çalışır?" — FTF'nin 3 adımlı akışı (spec §8.1 madde 7, iş fikri belgesi §3).
@@ -35,14 +36,18 @@ import { FTF_FLOW } from '../content/ftf';
         <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div class="flex max-w-2xl flex-col gap-4">
             <p class="text-sm font-semibold tracking-[0.12em] text-highlight uppercase">
-              FTF nasıl çalışır?
+              {{ t('FTF nasıl çalışır?', 'How does FTF work?') }}
             </p>
             <h2 [id]="headingId()" class="text-display-lg text-balance">
-              Tarlayı tanı, izle, karar ver
+              {{ t('Tarlayı tanı, izle, karar ver', 'Know the field, monitor, decide') }}
             </h2>
             <p class="text-lg/relaxed text-muted-foreground">
-              FTF tarladaki bilgiyi adım adım çiftçinin günlük kararlarına ve finansal planına
-              taşır.
+              {{
+                t(
+                  'FTF tarladaki bilgiyi adım adım çiftçinin günlük kararlarına ve finansal planına taşır.',
+                  "Step by step, FTF brings what's happening in the field into the farmer's daily decisions and financial plan."
+                )
+              }}
             </p>
           </div>
           <!-- İlerleme: yalnızca sabitlenmiş (pin) modda anlamlı; dekoratif -->
@@ -77,7 +82,7 @@ import { FTF_FLOW } from '../content/ftf';
                 </span>
               </div>
               <p class="text-sm font-semibold tracking-wide text-highlight uppercase">
-                <span class="sr-only">Adım {{ i + 1 }}: </span>{{ step.label }}
+                <span class="sr-only">{{ t('Adım', 'Step') }} {{ i + 1 }}: </span>{{ step.label }}
               </p>
               <h3 class="text-display-sm">{{ step.title }}</h3>
               <p class="text-base/relaxed text-muted-foreground">{{ step.text }}</p>
@@ -92,7 +97,9 @@ export class FtfFlow {
   /** Bölüm başlığı kimliği (aria-labelledby için sayfada benzersiz olmalı). */
   readonly headingId = input('tarladan-finansa');
 
-  protected readonly steps = FTF_FLOW;
+  private readonly i18n = inject(LangService);
+  protected readonly steps = this.i18n.pick(FTF_CONTENT).flow;
+  protected readonly t = (tr: string, en: string) => this.i18n.t(tr, en);
   protected readonly icons = ICONS;
 
   private readonly pin = viewChild.required<ElementRef<HTMLElement>>('pin');

@@ -1,3 +1,5 @@
+import { type Localized, localizePath } from '../../../core/i18n/i18n';
+
 /**
  * Stark Kod ürün kataloğu (spec §8.2). Yeni ürün = bu diziye tek kayıt + (varsa) ürün sayfası rotası.
  * Ürünler Stark Kod'un ürünleridir; hiçbiri şirket gibi anlatılmaz.
@@ -50,3 +52,37 @@ export const PRODUCTS: Product[] = [
     featured: true,
   },
 ];
+
+/** İngilizce ürün metinleri (karar 0013); yapı ve kimlikler Türkçeyle aynıdır. */
+const STATUS_LABEL_EN: Record<ProductStatus, string> = {
+  gelistiriliyor: 'In development',
+  pilot: 'In pilot',
+  yayinda: 'Live',
+};
+
+const PRODUCTS_EN: Product[] = PRODUCTS.map((p) =>
+  p.slug === 'farm-technology-and-finance'
+    ? {
+        ...p,
+        tagline: 'A decision support app for agricultural technology and finance.',
+        summary:
+          'FTF brings field records, an AI assistant, smart alerts, a profit dashboard, planting scenarios and satellite monitoring together in a single app for farmers.',
+        statusNote: 'Mobile app in development',
+        path: localizePath(p.path, 'en'),
+        highlights: [
+          'AI farming assistant',
+          'Smart weather-based alerts',
+          'Profit dashboard and "What should I plant?" scenarios',
+          'Satellite field monitoring',
+        ],
+      }
+    : { ...p, path: localizePath(p.path, 'en') },
+);
+
+export const PRODUCT_CONTENT: Localized<{
+  products: Product[];
+  statusLabel: Record<ProductStatus, string>;
+}> = {
+  tr: { products: PRODUCTS, statusLabel: STATUS_LABEL },
+  en: { products: PRODUCTS_EN, statusLabel: STATUS_LABEL_EN },
+};

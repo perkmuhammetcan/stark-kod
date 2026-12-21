@@ -1,10 +1,12 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
+import { LangService, LocalizePipe } from '../../../core/i18n/i18n';
 import { Container } from '../../../shared/ui/container';
 
 export interface Crumb {
   label: string;
+  /** Türkçe yol; dile göre çevrilir. */
   path?: string;
 }
 
@@ -14,22 +16,28 @@ export interface Crumb {
  */
 @Component({
   selector: 'sk-page-header',
-  imports: [RouterLink, Container],
+  imports: [RouterLink, Container, LocalizePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block border-b border-border bg-surface' },
   template: `
     <div skContainer class="flex flex-col gap-5 py-14 sm:py-20">
       @if (crumbs().length) {
-        <nav aria-label="İçerik yolu">
+        <nav [attr.aria-label]="i18n.t('İçerik yolu', 'Breadcrumb')">
           <ol class="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-            <li><a routerLink="/" class="hover:text-foreground hover:underline">Ana Sayfa</a></li>
+            <li>
+              <a [routerLink]="'/' | loc" class="hover:text-foreground hover:underline">{{
+                i18n.t('Ana Sayfa', 'Home')
+              }}</a>
+            </li>
             @for (crumb of crumbs(); track crumb.label; let last = $last) {
               <li aria-hidden="true">/</li>
               <li>
                 @if (crumb.path && !last) {
-                  <a [routerLink]="crumb.path" class="hover:text-foreground hover:underline">{{
-                    crumb.label
-                  }}</a>
+                  <a
+                    [routerLink]="crumb.path | loc"
+                    class="hover:text-foreground hover:underline"
+                    >{{ crumb.label }}</a
+                  >
                 } @else {
                   <span [attr.aria-current]="last ? 'page' : null" class="text-foreground">{{
                     crumb.label
@@ -54,6 +62,7 @@ export interface Crumb {
   `,
 })
 export class PageHeader {
+  protected readonly i18n = inject(LangService);
   readonly title = input.required<string>();
   readonly lead = input<string>();
   readonly eyebrow = input<string>();

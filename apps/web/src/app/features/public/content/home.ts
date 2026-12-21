@@ -1,4 +1,5 @@
 /** Ana sayfa metinleri (spec §8.1). Site Stark Kod'undur; FTF amiral ürün olarak öne çıkar. */
+import type { Localized } from '../../../core/i18n/i18n';
 import type { IconName } from '../../../shared/ui/icons';
 
 export const HOME_HERO = {
@@ -62,4 +63,62 @@ export const HOME_METRICS: Metric[] = [
 export const HOME_CTA = {
   title: "FTF'yi tarlanız için konuşalım",
   text: "İster üretim yapan bir çiftçi olun ister tarıma yeni başlıyor olun; ihtiyacınızı dinleyip FTF'yi size birlikte tanıtalım.",
+};
+
+/** İngilizce ana sayfa (karar 0013). Metrikler hazır olunca HOME_METRICS ile aynı sırada çevrilir. */
+const HOME_EN = {
+  hero: {
+    eyebrow: 'Teknopark Istanbul · Software',
+    title: 'We build lasting software for real industry problems.',
+    text: 'Stark Kod is a software startup founded at Teknopark Istanbul. With our first product, Farm Technology And Finance, we bring technology and finance to agriculture.',
+  },
+  about: {
+    eyebrow: 'Who we are',
+    title: 'A software team that understands the problem in the field.',
+    text: "Stark Kod was founded to turn complex industry processes into simple, reliable software. We build our products together with users in the field, within Teknopark Istanbul's R&D ecosystem.",
+  },
+  principles: [
+    {
+      icon: 'code',
+      title: 'Built in-house',
+      text: 'We build our products end to end with our own team, around the needs of users in Türkiye.',
+    },
+    {
+      icon: 'shield',
+      title: 'Security first',
+      text: "We collect only the data we need and never share it without its owner's consent.",
+    },
+    {
+      icon: 'flask',
+      title: 'Tested in the field',
+      text: 'We try and measure every feature with real users before it goes into the product.',
+    },
+    {
+      icon: 'building',
+      title: 'R&D ecosystem',
+      text: 'At Teknopark Istanbul we work under one roof with universities and industry.',
+    },
+  ] as Principle[],
+  metrics: [
+    { value: 0, label: 'Pilot growers' },
+    { value: 0, suffix: ' decares', label: 'Area monitored' },
+    { value: 0, label: 'Partner organisations' },
+  ] as Metric[],
+  cta: {
+    title: "Let's talk about FTF for your fields",
+    text: "Whether you already farm or are just getting started, we'll listen to your needs and introduce FTF to you together.",
+  },
+};
+
+export type HomeContent = typeof HOME_EN;
+
+export const HOME: Localized<HomeContent> = {
+  tr: {
+    hero: HOME_HERO,
+    about: HOME_ABOUT,
+    principles: HOME_PRINCIPLES,
+    metrics: HOME_METRICS,
+    cta: HOME_CTA,
+  },
+  en: HOME_EN,
 };

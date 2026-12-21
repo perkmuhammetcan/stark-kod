@@ -1,3 +1,5 @@
+import type { Localized } from '../../../core/i18n/i18n';
+
 /**
  * Stark Kod şirket bilgileri — tek kaynak (spec §2). Bilinmeyen alanlar `null` ve TODO(STARK) ile işaretli;
  * `null` olan alanlar arayüzde hiç gösterilmez (uydurma iletişim bilgisi yazılmaz).
@@ -41,6 +43,16 @@ export const COMPANY: CompanyInfo = {
   socials: [],
   // TODO(STARK): kuruluş yılı — kullanıcı daha sonra verecek (karar 0004). Boşken gösterilmez.
   foundingYear: null,
+};
+
+/** Dile göre değişen şirket metinleri (karar 0013); adres ve iletişim bilgileri dilden bağımsızdır. */
+export const COMPANY_TEXT: Localized<Pick<CompanyInfo, 'tagline' | 'shortDescription'>> = {
+  tr: { tagline: COMPANY.tagline, shortDescription: COMPANY.shortDescription },
+  en: {
+    tagline: 'Lasting software for real industry problems.',
+    shortDescription:
+      'Stark Kod is a software startup founded at Teknopark Istanbul. With our first product, Farm Technology And Finance, we bring technology and finance to agriculture.',
+  },
 };
 
 /** Teknopark İstanbul'a Google Haritalar yol tarifi (karar 0004: gömülü harita yok). */

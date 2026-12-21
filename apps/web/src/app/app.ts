@@ -12,6 +12,7 @@ import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router
 import { filter, map } from 'rxjs';
 
 import { AnalyticsService } from './core/analytics/analytics.service';
+import { LangService } from './core/i18n/i18n';
 import { SmoothScrollService } from './core/motion/smooth-scroll.service';
 import { SeoService } from './core/seo/seo';
 import { Footer } from './layout/footer';
@@ -35,7 +36,7 @@ import { Header } from './layout/header';
         href="#icerik"
         class="fixed top-3 left-3 z-60 -translate-y-24 rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground shadow-lg transition-transform focus-visible:translate-y-0"
       >
-        İçeriğe atla
+        {{ i18n.t('İçeriğe atla', 'Skip to content') }}
       </a>
       <sk-header />
       <main id="icerik" tabindex="-1" class="flex-1 pt-(--spacing-header) outline-none">
@@ -43,16 +44,21 @@ import { Header } from './layout/header';
       </main>
       <!-- KVKK bilgilendirme bandı (spec §4.4, §14.2): çerez yok, kapatma durumu saklanmaz. -->
       <aside
-        aria-label="Gizlilik bilgilendirmesi"
+        [attr.aria-label]="i18n.t('Gizlilik bilgilendirmesi', 'Privacy notice')"
         class="dark border-b border-border bg-background text-sm text-muted-foreground"
       >
         <p class="mx-auto max-w-(--container-page) px-5 py-3 sm:px-8 lg:px-10">
-          Bu site çerez kullanmaz; anonim ziyaret istatistikleri tutar.
+          {{
+            i18n.t(
+              'Bu site çerez kullanmaz; anonim ziyaret istatistikleri tutar.',
+              'This site uses no cookies; it keeps anonymous visit statistics.'
+            )
+          }}
           <a
             routerLink="/gizlilik"
             data-track="notice-privacy"
             class="font-medium text-foreground underline underline-offset-4 hover:text-primary"
-            >Ayrıntılar</a
+            >{{ i18n.t('Ayrıntılar', 'Details (in Turkish)') }}</a
           >
         </p>
       </aside>
@@ -61,6 +67,7 @@ import { Header } from './layout/header';
   `,
 })
 export class App {
+  protected readonly i18n = inject(LangService);
   /** /panel ve alt yolları (panel yalnızca istemcide render edilir; ilk değer adres çubuğundan). */
   protected readonly isPanel = toSignal(
     inject(Router).events.pipe(

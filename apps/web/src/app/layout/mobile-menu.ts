@@ -4,6 +4,7 @@ import {
   DestroyRef,
   ElementRef,
   afterNextRender,
+  computed,
   effect,
   inject,
   input,
@@ -17,9 +18,10 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 import { MotionPreferences } from '../core/motion/motion-preferences';
 import { SmoothScrollService } from '../core/motion/smooth-scroll.service';
 import { loadGsap } from '../core/motion/gsap';
-import { COMPANY } from '../features/public/content/company';
+import { LangService } from '../core/i18n/i18n';
+import { COMPANY, COMPANY_TEXT } from '../features/public/content/company';
 import { Button } from '../shared/ui/button';
-import { CONTACT_CTA, LEGAL_NAV, MAIN_NAV } from './navigation';
+import { contactCta, legalNav, mainNav } from './navigation';
 
 const CLIP_CLOSED_TOP = 'polygon(0% 0%, 100% 0%, 100% 0%, 0% 0%)';
 const CLIP_OPEN = 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)';
@@ -52,11 +54,13 @@ const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1
       <div
         class="flex min-h-dvh flex-col justify-between gap-12 px-6 pt-[calc(var(--spacing-header)+2rem)] pb-10 sm:px-10"
       >
-        <p data-menu-item class="text-sm text-muted-foreground">{{ company.tagline }}</p>
+        <p data-menu-item class="text-sm text-muted-foreground">
+          {{ i18n.pick(companyText).tagline }}
+        </p>
 
-        <nav aria-label="Mobil menü">
+        <nav [attr.aria-label]="i18n.t('Mobil menü', 'Mobile menu')">
           <ul class="flex flex-col gap-1">
-            @for (item of nav; track item.path) {
+            @for (item of nav(); track item.path) {
               <li data-menu-item>
                 <a
                   class="font-display text-display-xl font-bold text-foreground/90 transition-colors hover:text-primary aria-[current=page]:text-primary"
@@ -96,11 +100,11 @@ const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1
             skButton
             size="lg"
             class="w-full sm:w-auto sm:self-start"
-            [routerLink]="cta.path"
-            [attr.data-track]="'mobile-' + cta.track"
+            [routerLink]="cta().path"
+            [attr.data-track]="'mobile-' + cta().track"
             (click)="open.set(false)"
           >
-            {{ cta.label }}
+            {{ cta().label }}
           </a>
 
           <div
@@ -112,7 +116,7 @@ const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1
               {{ company.location }}
             </address>
             <ul class="flex gap-4">
-              @for (link of legal; track link.path) {
+              @for (link of legal(); track link.path) {
                 <li>
                   <a
                     class="inline-flex min-h-11 items-center hover:text-foreground"
@@ -135,10 +139,12 @@ export class MobileMenu {
   /** Kapanınca odağın döneceği öğe (menü düğmesi); odak kilidi döngüsüne de dahildir. */
   readonly returnFocus = input<HTMLElement | undefined>();
 
-  protected readonly nav = MAIN_NAV;
-  protected readonly legal = LEGAL_NAV;
-  protected readonly cta = CONTACT_CTA;
+  protected readonly i18n = inject(LangService);
+  protected readonly nav = computed(() => mainNav(this.i18n.lang()));
+  protected readonly legal = computed(() => legalNav(this.i18n.lang()));
+  protected readonly cta = computed(() => contactCta(this.i18n.lang()));
   protected readonly company = COMPANY;
+  protected readonly companyText = COMPANY_TEXT;
   protected readonly visible = signal(false);
 
   private readonly overlay = viewChild.required<ElementRef<HTMLElement>>('overlay');

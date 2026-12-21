@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
+import { LangService, LocalizePipe } from '../../../core/i18n/i18n';
 import { RevealDirective } from '../../../core/motion/reveal.directive';
 import { MagnetDirective } from '../../../shared/bits/magnet';
 import { Button } from '../../../shared/ui/button';
@@ -13,7 +14,7 @@ import { Container } from '../../../shared/ui/container';
  */
 @Component({
   selector: 'sk-cta-band',
-  imports: [RouterLink, RevealDirective, MagnetDirective, Button, Container],
+  imports: [RouterLink, RevealDirective, MagnetDirective, Button, Container, LocalizePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block py-16 sm:py-24' },
   template: `
@@ -38,10 +39,10 @@ import { Container } from '../../../shared/ui/container';
               skMagnet
               variant="cta"
               size="lg"
-              [routerLink]="primaryPath()"
+              [routerLink]="primaryPath() | loc"
               [queryParams]="primaryQuery()"
               [attr.data-track]="track()"
-              >{{ primaryLabel() }}</a
+              >{{ label() }}</a
             >
           </div>
         </div>
@@ -52,7 +53,13 @@ import { Container } from '../../../shared/ui/container';
 export class CtaBand {
   readonly title = input.required<string>();
   readonly text = input.required<string>();
-  readonly primaryLabel = input('Bize Ulaşın');
+  private readonly i18n = inject(LangService);
+  /** Boşsa dile göre "Bize Ulaşın" / "Contact Us". */
+  readonly primaryLabel = input<string>();
+  protected readonly label = computed(
+    () => this.primaryLabel() ?? this.i18n.t('Bize Ulaşın', 'Contact Us'),
+  );
+  /** Türkçe yol; dile göre çevrilir. */
   readonly primaryPath = input('/iletisim');
   readonly primaryQuery = input<Record<string, string> | null>(null);
   readonly track = input('cta-band-contact');

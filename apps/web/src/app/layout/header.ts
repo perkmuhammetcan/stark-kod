@@ -1,3 +1,4 @@
+import { DOCUMENT } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -23,7 +24,8 @@ import { Button } from '../shared/ui/button';
 import { Logo } from '../shared/ui/logo';
 import { MagnetDirective } from '../shared/bits/magnet';
 import { MobileMenu } from './mobile-menu';
-import { CONTACT_CTA, MAIN_NAV, type NavLink } from './navigation';
+import { LangService, LocalizePipe, alternatesOf } from '../core/i18n/i18n';
+import { contactCta, mainNav } from './navigation';
 
 /**
  * Site header — spec §8.1 (1).
@@ -35,7 +37,7 @@ import { CONTACT_CTA, MAIN_NAV, type NavLink } from './navigation';
  */
 @Component({
   selector: 'sk-header',
-  imports: [RouterLink, RouterLinkActive, Button, Logo, MagnetDirective, MobileMenu],
+  imports: [RouterLink, RouterLinkActive, Button, Logo, MagnetDirective, MobileMenu, LocalizePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'fixed inset-x-0 top-0 z-50 block',
@@ -59,20 +61,20 @@ import { CONTACT_CTA, MAIN_NAV, type NavLink } from './navigation';
       [style.transform]="scrolled() ? 'translateY(' + compactShift + 'px)' : 'none'"
     >
       <a
-        routerLink="/"
+        [routerLink]="'/' | loc"
         class="-m-1 rounded-md p-1 transition-transform duration-500 ease-out-expo"
         [style.transform]="scrolled() ? 'scale(0.86)' : 'none'"
         style="transform-origin: left center"
-        aria-label="Stark Kod — ana sayfa"
+        [attr.aria-label]="i18n.t('Stark Kod — ana sayfa', 'Stark Kod — home')"
         data-track="header-logo"
       >
         <sk-logo variant="lockup" [tone]="overDark() ? 'dark' : 'light'" [height]="38" label="" />
       </a>
 
       <!-- Masaüstü menü -->
-      <nav aria-label="Ana menü" class="hidden lg:block">
+      <nav [attr.aria-label]="i18n.t('Ana menü', 'Main menu')" class="hidden lg:block">
         <ul class="flex items-center gap-1">
-          @for (item of nav; track item.path) {
+          @for (item of nav(); track item.path) {
             <li class="relative">
               @if (item.children) {
                 <div
@@ -161,15 +163,25 @@ import { CONTACT_CTA, MAIN_NAV, type NavLink } from './navigation';
       </nav>
 
       <div class="flex items-center gap-2">
+        <!-- Dil değiştirici (karar 0013): aynı sayfanın öteki dildeki karşılığına gider. -->
+        <a
+          class="inline-flex h-11 min-w-11 items-center justify-center rounded-lg px-2 text-sm font-semibold text-foreground/80 transition-colors hover:bg-foreground/5 hover:text-foreground"
+          [routerLink]="switchPath()"
+          [attr.hreflang]="i18n.lang() === 'en' ? 'tr' : 'en'"
+          [attr.lang]="i18n.lang() === 'en' ? 'tr' : 'en'"
+          [attr.aria-label]="i18n.lang() === 'en' ? 'Türkçe sürüm' : 'English version'"
+          data-track="header-lang"
+          >{{ i18n.lang() === 'en' ? 'TR' : 'EN' }}</a
+        >
         <a
           skButton
           skMagnet
           size="md"
           class="hidden sm:inline-flex"
-          [routerLink]="cta.path"
-          [attr.data-track]="cta.track"
+          [routerLink]="cta().path"
+          [attr.data-track]="cta().track"
         >
-          {{ cta.label }}
+          {{ cta().label }}
         </a>
         <button
           #menuButton
@@ -177,7 +189,9 @@ import { CONTACT_CTA, MAIN_NAV, type NavLink } from './navigation';
           class="relative grid size-11 cursor-pointer place-items-center rounded-lg text-foreground transition-colors hover:bg-foreground/5 lg:hidden"
           [attr.aria-expanded]="mobileOpen()"
           aria-controls="mobile-menu"
-          [attr.aria-label]="mobileOpen() ? 'Menüyü kapat' : 'Menüyü aç'"
+          [attr.aria-label]="
+            mobileOpen() ? i18n.t('Menüyü kapat', 'Close menu') : i18n.t('Menüyü aç', 'Open menu')
+          "
           data-track="header-menu-toggle"
           (click)="mobileOpen.set(!mobileOpen())"
         >
@@ -204,8 +218,9 @@ import { CONTACT_CTA, MAIN_NAV, type NavLink } from './navigation';
   `,
 })
 export class Header {
-  protected readonly nav = MAIN_NAV;
-  protected readonly cta: NavLink = CONTACT_CTA;
+  protected readonly i18n = inject(LangService);
+  protected readonly nav = computed(() => mainNav(this.i18n.lang()));
+  protected readonly cta = computed(() => contactCta(this.i18n.lang()));
   protected readonly compactScale = 0.84; // 72px → ~60px
   protected readonly compactShift = -6;
 
@@ -224,9 +239,19 @@ export class Header {
       filter((e): e is NavigationEnd => e instanceof NavigationEnd),
       map((e) => ({ url: e.urlAfterRedirects })),
     ),
-    { initialValue: { url: this.router.url } },
+    { initialValue: { url: this.initialUrl() } },
   );
   private readonly url = computed(() => this.navEnd().url);
+
+  /**
+   * İlk gezinme bitmeden router.url hâlâ '/' döner; hidrasyon sırasında dil değiştirici yanlış
+   * sayfaya (ör. /hakkimizda yerine /en) bağlanmasın diye adres sayfanın kendisinden okunur.
+   */
+  private initialUrl(): string {
+    if (this.router.navigated) return this.router.url;
+    const loc = inject(DOCUMENT).location;
+    return loc ? loc.pathname + loc.search : this.router.url;
+  }
 
   private readonly headerTone = computed(() => {
     this.navEnd(); // her gezinmede yeniden hesapla
@@ -244,7 +269,13 @@ export class Header {
     () => this.mobileOpen() || (this.headerTone() === 'dark' && !this.scrolled()),
   );
 
-  protected readonly productsActive = computed(() => this.url().startsWith('/urunler'));
+  protected readonly productsActive = computed(() => /^\/(en\/products|urunler)/.test(this.url()));
+
+  /** Öteki dildeki karşılık; yoksa (ör. /kvkk) o dilin ana sayfası. */
+  protected readonly switchPath = computed(() => {
+    const alt = alternatesOf(this.url());
+    return this.i18n.lang() === 'en' ? alt.tr : (alt.en ?? '/en');
+  });
 
   private hoverTimer: ReturnType<typeof setTimeout> | undefined;
 

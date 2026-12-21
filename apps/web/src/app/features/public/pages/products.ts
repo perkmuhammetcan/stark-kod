@@ -1,14 +1,15 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LucideDynamicIcon } from '@lucide/angular';
 
+import { LangService, LocalizePipe } from '../../../core/i18n/i18n';
 import { RevealDirective } from '../../../core/motion/reveal.directive';
 import { SpotlightDirective } from '../../../shared/bits/spotlight-card';
 import { Badge } from '../../../shared/ui/badge';
 import { Container } from '../../../shared/ui/container';
 import { FtfWordmark } from '../../../shared/ui/ftf-wordmark';
 import { ICONS } from '../../../shared/ui/icons';
-import { PRODUCTS, STATUS_LABEL } from '../content/products';
+import { PRODUCT_CONTENT } from '../content/products';
 import { CtaBand } from '../ui/cta-band';
 import { FtfMockup } from '../ui/ftf-mockup';
 import { PageHeader } from '../ui/page-header';
@@ -31,17 +32,23 @@ import { PageHeader } from '../ui/page-header';
     CtaBand,
     FtfMockup,
     PageHeader,
+    LocalizePipe,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <sk-page-header
-      eyebrow="Ürünlerimiz"
-      title="Stark Kod ürünleri"
-      lead="Sektörlerin gerçek ihtiyaçlarından doğan yazılımlar geliştiriyoruz. İlk ürünümüz tarım ve finansı buluşturuyor."
-      [crumbs]="[{ label: 'Ürünlerimiz' }]"
+      [eyebrow]="t('Ürünlerimiz', 'Products')"
+      [title]="t('Stark Kod ürünleri', 'Stark Kod products')"
+      [lead]="
+        t(
+          'Sektörlerin gerçek ihtiyaçlarından doğan yazılımlar geliştiriyoruz. İlk ürünümüz tarım ve finansı buluşturuyor.',
+          'We build software that grows out of real industry needs. Our first product brings agriculture and finance together.'
+        )
+      "
+      [crumbs]="[{ label: t('Ürünlerimiz', 'Products') }]"
     />
 
-    <section aria-label="Ürün listesi" class="py-16 sm:py-24">
+    <section [attr.aria-label]="t('Ürün listesi', 'Product list')" class="py-16 sm:py-24">
       <div skContainer class="flex flex-col gap-6">
         @for (p of featured; track p.slug) {
           <article
@@ -52,7 +59,7 @@ import { PageHeader } from '../ui/page-header';
           >
             <div class="flex flex-col items-start gap-6 p-8 sm:p-12">
               <div class="flex flex-wrap gap-2">
-                <span skBadge variant="brand">Öne çıkan ürün</span>
+                <span skBadge variant="brand">{{ t('Öne çıkan ürün', 'Featured product') }}</span>
                 <span skBadge variant="outline">{{ statusLabel[p.status] }}</span>
                 @if (p.statusNote) {
                   <span skBadge variant="outline">{{ p.statusNote }}</span>
@@ -82,7 +89,8 @@ import { PageHeader } from '../ui/page-header';
                 aria-hidden="true"
                 class="inline-flex h-11 items-center gap-2 rounded-lg bg-primary px-5 text-nav font-medium text-primary-foreground"
               >
-                Ürünü İncele <svg [lucideIcon]="icons.arrowRight" class="size-4" />
+                {{ t('Ürünü İncele', 'View the Product') }}
+                <svg [lucideIcon]="icons.arrowRight" class="size-4" />
               </span>
             </div>
             <div class="flex items-center p-6 sm:p-10 lg:pl-0">
@@ -108,22 +116,25 @@ import { PageHeader } from '../ui/page-header';
           }
           <aside
             skReveal
-            aria-label="Yakında"
+            [attr.aria-label]="t('Yakında', 'Coming soon')"
             class="flex flex-col gap-3 rounded-2xl border border-dashed border-foreground/20 p-8 md:col-span-2 md:flex-row md:items-center md:justify-between"
           >
             <div class="flex flex-col gap-2">
-              <p class="font-display text-display-sm">Yakında yeni ürünler</p>
+              <p class="font-display text-display-sm">
+                {{ t('Yakında yeni ürünler', 'New products coming soon') }}
+              </p>
               <p class="text-muted-foreground">
-                FTF'den öğrendiklerimizle başka sektörlere yönelik ürünler üzerinde çalışıyoruz.
+                {{ soonText }}
               </p>
             </div>
             <a
-              routerLink="/iletisim"
+              [routerLink]="'/iletisim' | loc"
               [queryParams]="{ konu: 'is-birligi' }"
               data-track="products-soon-contact"
               class="inline-flex items-center gap-1.5 self-start font-semibold text-primary hover:underline md:self-center"
             >
-              Fikrinizi paylaşın <svg [lucideIcon]="icons.arrowRight" class="size-4" />
+              {{ t('Fikrinizi paylaşın', 'Share your idea') }}
+              <svg [lucideIcon]="icons.arrowRight" class="size-4" />
             </a>
           </aside>
         </div>
@@ -133,8 +144,18 @@ import { PageHeader } from '../ui/page-header';
     @defer (on immediate; hydrate on idle) {
       <div>
         <sk-cta-band
-          title="Sizin sektörünüz için ne geliştirebiliriz?"
-          text="Sahada çözülmeyi bekleyen bir sorun varsa konuşalım."
+          [title]="
+            t(
+              'Sizin sektörünüz için ne geliştirebiliriz?',
+              'What could we build for your industry?'
+            )
+          "
+          [text]="
+            t(
+              'Sahada çözülmeyi bekleyen bir sorun varsa konuşalım.',
+              'If there is a problem in the field waiting to be solved, let us talk.'
+            )
+          "
           track="products-cta-band"
         />
       </div>
@@ -142,8 +163,15 @@ import { PageHeader } from '../ui/page-header';
   `,
 })
 export class ProductsPage {
-  protected readonly featured = PRODUCTS.filter((p) => p.featured);
-  protected readonly others = PRODUCTS.filter((p) => !p.featured);
-  protected readonly statusLabel = STATUS_LABEL;
+  private readonly i18n = inject(LangService);
+  private readonly c = this.i18n.pick(PRODUCT_CONTENT);
+  protected readonly featured = this.c.products.filter((p) => p.featured);
+  protected readonly others = this.c.products.filter((p) => !p.featured);
+  protected readonly statusLabel = this.c.statusLabel;
+  protected readonly t = (tr: string, en: string) => this.i18n.t(tr, en);
+  protected readonly soonText = this.t(
+    "FTF'den öğrendiklerimizle başka sektörlere yönelik ürünler üzerinde çalışıyoruz.",
+    'Building on what we have learned from FTF, we are working on products for other industries.',
+  );
   protected readonly icons = ICONS;
 }

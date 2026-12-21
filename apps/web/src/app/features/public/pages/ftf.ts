@@ -1,7 +1,8 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LucideDynamicIcon } from '@lucide/angular';
 
+import { LangService, LocalizePipe } from '../../../core/i18n/i18n';
 import { RevealDirective } from '../../../core/motion/reveal.directive';
 import { MagnetDirective } from '../../../shared/bits/magnet';
 import { SpotlightDirective } from '../../../shared/bits/spotlight-card';
@@ -11,16 +12,7 @@ import { Container } from '../../../shared/ui/container';
 import { FtfWordmark } from '../../../shared/ui/ftf-wordmark';
 import { ICONS } from '../../../shared/ui/icons';
 import { SectionHeading } from '../../../shared/ui/section-heading';
-import {
-  FTF,
-  FTF_AUDIENCES,
-  FTF_DAY,
-  FTF_FAQ,
-  FTF_GALLERY,
-  FTF_MODULES,
-  FTF_PRINCIPLES,
-  FTF_PROBLEMS,
-} from '../content/ftf';
+import { FTF, FTF_CONTENT } from '../content/ftf';
 import { CtaBand } from '../ui/cta-band';
 import { FtfFlow } from '../ui/ftf-flow';
 import { FtfMockup } from '../ui/ftf-mockup';
@@ -46,6 +38,7 @@ import { FtfMockup } from '../ui/ftf-mockup';
     CtaBand,
     FtfFlow,
     FtfMockup,
+    LocalizePipe,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { 'data-brand': 'ftf', class: 'block' },
@@ -54,27 +47,34 @@ import { FtfMockup } from '../ui/ftf-mockup';
     <section aria-labelledby="ftf-baslik" class="overflow-hidden bg-accent/60">
       <div skContainer class="grid items-center gap-12 py-16 sm:py-24 lg:grid-cols-2 lg:gap-16">
         <div class="flex flex-col items-start gap-6">
-          <nav aria-label="İçerik yolu" class="text-sm text-muted-foreground">
+          <nav
+            [attr.aria-label]="t('İçerik yolu', 'Breadcrumb')"
+            class="text-sm text-muted-foreground"
+          >
             <ol class="flex flex-wrap items-center gap-2">
-              <li><a routerLink="/" class="hover:text-foreground hover:underline">Ana Sayfa</a></li>
+              <li>
+                <a [routerLink]="'/' | loc" class="hover:text-foreground hover:underline">{{
+                  t('Ana Sayfa', 'Home')
+                }}</a>
+              </li>
               <li aria-hidden="true">/</li>
               <li>
-                <a routerLink="/urunler" class="hover:text-foreground hover:underline"
-                  >Ürünlerimiz</a
-                >
+                <a [routerLink]="'/urunler' | loc" class="hover:text-foreground hover:underline">{{
+                  t('Ürünlerimiz', 'Products')
+                }}</a>
               </li>
               <li aria-hidden="true">/</li>
               <li><span aria-current="page" class="text-foreground">FTF</span></li>
             </ol>
           </nav>
           <sk-ftf-wordmark [size]="56" />
-          <h1 id="ftf-baslik" class="text-display-lg text-balance">{{ ftf.valueProp }}</h1>
+          <h1 id="ftf-baslik" class="text-display-lg text-balance">{{ text.valueProp }}</h1>
           <p class="text-lg/relaxed text-muted-foreground">
-            {{ ftf.intro }}
+            {{ text.intro }}
             <a
-              routerLink="/hakkimizda"
+              [routerLink]="'/hakkimizda' | loc"
               class="font-medium text-foreground underline underline-offset-4 hover:text-primary"
-              >Stark Kod hakkında</a
+              >{{ t('Stark Kod hakkında', 'About Stark Kod') }}</a
             >
           </p>
           <div class="flex flex-col gap-3 sm:flex-row">
@@ -83,11 +83,11 @@ import { FtfMockup } from '../ui/ftf-mockup';
               skMagnet
               variant="cta"
               size="lg"
-              routerLink="/iletisim"
+              [routerLink]="'/iletisim' | loc"
               [queryParams]="{ konu: 'ftf-demo' }"
               data-track="ftf-cta-demo"
             >
-              Demo Talep Et
+              {{ t('Demo Talep Et', 'Request a Demo') }}
               <svg [lucideIcon]="icons.arrowRight" />
             </a>
             @if (ftf.appUrl) {
@@ -100,20 +100,27 @@ import { FtfMockup } from '../ui/ftf-mockup';
                 rel="noopener"
                 data-track="ftf-cta-app"
               >
-                Uygulamaya Giriş
+                {{ t('Uygulamaya Giriş', 'Open the App') }}
                 <svg [lucideIcon]="icons.external" />
-                <span class="sr-only">(FTF web uygulaması, yeni sekmede açılır)</span>
+                <span class="sr-only">{{
+                  t(
+                    '(FTF web uygulaması, yeni sekmede açılır)',
+                    '(FTF web app in Turkish, opens in a new tab)'
+                  )
+                }}</span>
               </a>
             } @else {
               <a skButton variant="outline" size="lg" href="#moduller" data-track="ftf-cta-modules">
-                Özellikleri Gör
+                {{ t('Özellikleri Gör', 'See the Features') }}
               </a>
             }
           </div>
         </div>
         <figure class="flex flex-col gap-3">
           <sk-ftf-mockup view="panel" />
-          <figcaption class="text-center text-sm text-muted-foreground">Temsili arayüz.</figcaption>
+          <figcaption class="text-center text-sm text-muted-foreground">
+            {{ t('Temsili arayüz.', 'Illustrative interface (the app is in Turkish).') }}
+          </figcaption>
         </figure>
       </div>
     </section>
@@ -123,7 +130,9 @@ import { FtfMockup } from '../ui/ftf-mockup';
       <div skContainer class="flex flex-col gap-12">
         <div skReveal class="flex max-w-3xl flex-col gap-4">
           <p class="text-sm font-semibold tracking-[0.12em] text-highlight uppercase">Problem</p>
-          <h2 id="problem" class="text-display-lg text-balance">Hangi problemi çözüyor?</h2>
+          <h2 id="problem" class="text-display-lg text-balance">
+            {{ t('Hangi problemi çözüyor?', 'What problem does it solve?') }}
+          </h2>
         </div>
         <div class="grid gap-6 md:grid-cols-2">
           @for (p of problems; track p.label; let i = $index) {
@@ -161,11 +170,13 @@ import { FtfMockup } from '../ui/ftf-mockup';
           <div class="flex flex-col gap-6 lg:sticky lg:top-[calc(var(--spacing-header)+2rem)]">
             <div class="flex flex-col gap-4">
               <p class="text-sm font-semibold tracking-[0.12em] text-highlight uppercase">
-                Özellikler
+                {{ t('Özellikler', 'Features') }}
               </p>
-              <h2 id="moduller-baslik" class="text-display-lg">Tek kayıt, altı özellik</h2>
+              <h2 id="moduller-baslik" class="text-display-lg">
+                {{ t('Tek kayıt, altı özellik', 'One record, six features') }}
+              </h2>
             </div>
-            <nav aria-label="Özellikler">
+            <nav [attr.aria-label]="t('Özellikler', 'Features')">
               <ul class="flex flex-col gap-1 border-l border-border">
                 @for (m of modules; track m.id) {
                   <li>
@@ -206,13 +217,13 @@ import { FtfMockup } from '../ui/ftf-mockup';
                 </div>
                 <div class="flex flex-col gap-1.5">
                   <dt class="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                    FTF'nin yaklaşımı
+                    {{ approachLabel }}
                   </dt>
                   <dd class="text-base/relaxed">{{ m.approach }}</dd>
                 </div>
                 <div class="flex flex-col gap-1.5">
                   <dt class="text-xs font-semibold tracking-wide text-highlight uppercase">
-                    Fayda
+                    {{ t('Fayda', 'Benefit') }}
                   </dt>
                   <dd class="text-base/relaxed">{{ m.benefit }}</dd>
                 </div>
@@ -234,12 +245,18 @@ import { FtfMockup } from '../ui/ftf-mockup';
             <div class="flex flex-col gap-8 lg:col-span-7">
               <div skReveal class="flex flex-col gap-4">
                 <p class="text-sm font-semibold tracking-[0.12em] text-highlight uppercase">
-                  Örnek kullanım
+                  {{ t('Örnek kullanım', 'Example use') }}
                 </p>
-                <h2 id="bir-gun" class="text-display-lg">Çiftçinin bir günü</h2>
+                <h2 id="bir-gun" class="text-display-lg">
+                  {{ t('Çiftçinin bir günü', "A farmer's day") }}
+                </h2>
                 <p class="text-lg/relaxed text-muted-foreground">
-                  Bütün adımlarda aynı tarla kaydı kullanılır: bilgi bir kez girilir, gün içindeki
-                  farklı kararlarda işe yarar.
+                  {{
+                    t(
+                      'Bütün adımlarda aynı tarla kaydı kullanılır: bilgi bir kez girilir, gün içindeki farklı kararlarda işe yarar.',
+                      'Every step uses the same field record: information is entered once and helps with different decisions throughout the day.'
+                    )
+                  }}
                 </p>
               </div>
               <ol skReveal revealStagger=":scope > li" class="flex flex-col gap-4">
@@ -265,12 +282,18 @@ import { FtfMockup } from '../ui/ftf-mockup';
             >
               <span skBadge variant="brand" class="self-start">
                 <svg [lucideIcon]="icons.shield" />
-                Yaklaşımımız
+                {{ t('Yaklaşımımız', 'Our approach') }}
               </span>
-              <h2 id="yaklasim" class="text-display-sm">Karar her zaman çiftçinin</h2>
+              <h2 id="yaklasim" class="text-display-sm">
+                {{ t('Karar her zaman çiftçinin', 'The farmer always decides') }}
+              </h2>
               <p class="text-base/relaxed text-muted-foreground">
-                Tarımda yanlış bir yönlendirmenin bedelini doğrudan çiftçi öder. Bu yüzden FTF kesin
-                hüküm vermez; seçenekleri ve dayandıkları varsayımları gösterir.
+                {{
+                  t(
+                    'Tarımda yanlış bir yönlendirmenin bedelini doğrudan çiftçi öder. Bu yüzden FTF kesin hüküm vermez; seçenekleri ve dayandıkları varsayımları gösterir.',
+                    'In farming, the farmer pays directly for bad guidance. That is why FTF does not hand down verdicts; it shows the options and the assumptions behind them.'
+                  )
+                }}
               </p>
               <ul class="flex flex-col gap-3">
                 @for (p of principles; track p) {
@@ -285,9 +308,16 @@ import { FtfMockup } from '../ui/ftf-mockup';
         </section>
 
         <!-- 6. Kimler için? -->
-        <section aria-label="Kimler için?" class="bg-surface py-20 sm:py-28">
+        <section
+          [attr.aria-label]="t('Kimler için?', 'Who is it for?')"
+          class="bg-surface py-20 sm:py-28"
+        >
           <div skContainer class="flex flex-col gap-12">
-            <sk-section-heading skReveal eyebrow="Kimler için?" title="FTF'yi kimler kullanır?" />
+            <sk-section-heading
+              skReveal
+              [eyebrow]="t('Kimler için?', 'Who is it for?')"
+              [title]="audienceTitle"
+            />
             <ul skReveal revealStagger=":scope > li" class="grid gap-4 sm:grid-cols-2">
               @for (a of audiences; track a.title) {
                 <li class="flex flex-col gap-3 rounded-2xl bg-accent/60 p-6">
@@ -301,13 +331,18 @@ import { FtfMockup } from '../ui/ftf-mockup';
         </section>
 
         <!-- 7. Galeri -->
-        <section aria-label="Ekran görüntüleri" class="py-20 sm:py-28">
+        <section [attr.aria-label]="t('Ekran görüntüleri', 'Screens')" class="py-20 sm:py-28">
           <div skContainer class="flex flex-col gap-12">
             <sk-section-heading
               skReveal
-              eyebrow="Arayüz"
-              title="FTF'ye yakından bakın"
-              description="Aşağıdaki görünümler temsilidir; ürün geliştikçe güncellenecektir."
+              [eyebrow]="t('Arayüz', 'Interface')"
+              [title]="galleryTitle"
+              [description]="
+                t(
+                  'Aşağıdaki görünümler temsilidir; ürün geliştikçe güncellenecektir.',
+                  'The views below are illustrative and shown in Turkish, the language of the app; they will be updated as the product evolves.'
+                )
+              "
             />
             <ul skReveal revealStagger=":scope > li" class="grid gap-6 md:grid-cols-3">
               @for (g of gallery; track g.id) {
@@ -329,8 +364,12 @@ import { FtfMockup } from '../ui/ftf-mockup';
         <section aria-labelledby="sss" class="bg-surface py-20 sm:py-28">
           <div skContainer class="grid gap-12 lg:grid-cols-12">
             <div skReveal class="flex flex-col gap-4 lg:col-span-4">
-              <p class="text-sm font-semibold tracking-[0.12em] text-highlight uppercase">SSS</p>
-              <h2 id="sss" class="text-display-lg">Sık sorulan sorular</h2>
+              <p class="text-sm font-semibold tracking-[0.12em] text-highlight uppercase">
+                {{ t('SSS', 'FAQ') }}
+              </p>
+              <h2 id="sss" class="text-display-lg">
+                {{ t('Sık sorulan sorular', 'Frequently asked questions') }}
+              </h2>
             </div>
             <div class="flex flex-col divide-y divide-border border-y border-border lg:col-span-8">
               @for (f of faq; track f.q) {
@@ -353,9 +392,14 @@ import { FtfMockup } from '../ui/ftf-mockup';
 
         <!-- 9. Demo talebi -->
         <sk-cta-band
-          title="FTF'yi sahada görün"
-          text="Demo talebinizi iletin; ihtiyacınızı dinleyip size uygun bir tanıtım planlayalım."
-          primaryLabel="Demo Talep Et"
+          [title]="ctaTitle"
+          [text]="
+            t(
+              'Demo talebinizi iletin; ihtiyacınızı dinleyip size uygun bir tanıtım planlayalım.',
+              'Send us your demo request; we will listen to your needs and plan a demo that suits you.'
+            )
+          "
+          [primaryLabel]="t('Demo Talep Et', 'Request a Demo')"
           [primaryQuery]="{ konu: 'ftf-demo' }"
           track="ftf-cta-demo-bottom"
         />
@@ -364,13 +408,23 @@ import { FtfMockup } from '../ui/ftf-mockup';
   `,
 })
 export class FtfPage {
+  private readonly i18n = inject(LangService);
+  private readonly c = this.i18n.pick(FTF_CONTENT);
+  /** Dilden bağımsız alanlar (appUrl vb.). */
   protected readonly ftf = FTF;
-  protected readonly problems = FTF_PROBLEMS;
-  protected readonly modules = FTF_MODULES;
-  protected readonly audiences = FTF_AUDIENCES;
-  protected readonly gallery = FTF_GALLERY;
-  protected readonly faq = FTF_FAQ;
-  protected readonly day = FTF_DAY;
-  protected readonly principles = FTF_PRINCIPLES;
+  protected readonly text = this.c.text;
+  protected readonly problems = this.c.problems;
+  protected readonly modules = this.c.modules;
+  protected readonly audiences = this.c.audiences;
+  protected readonly gallery = this.c.gallery;
+  protected readonly faq = this.c.faq;
+  protected readonly day = this.c.day;
+  protected readonly principles = this.c.principles;
+  protected readonly t = (tr: string, en: string) => this.i18n.t(tr, en);
+  // Kesme işareti içeren metinler şablon özniteliğine değil buraya yazılır.
+  protected readonly approachLabel = this.t("FTF'nin yaklaşımı", "FTF's approach");
+  protected readonly audienceTitle = this.t("FTF'yi kimler kullanır?", 'Who uses FTF?');
+  protected readonly ctaTitle = this.t("FTF'yi sahada görün", 'See FTF in the field');
+  protected readonly galleryTitle = this.t("FTF'ye yakından bakın", 'A closer look at FTF');
   protected readonly icons = ICONS;
 }

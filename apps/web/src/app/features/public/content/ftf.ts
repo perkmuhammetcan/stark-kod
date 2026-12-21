@@ -4,6 +4,7 @@
  * Kural: "biz" = Stark Kod. FTF bir şirket değil, Stark Kod'un geliştirdiği yazılımdır.
  * İlke: FTF çiftçinin yerine karar vermez; olası nedenleri, seçenekleri ve varsayımları gösterir.
  */
+import type { Localized } from '../../../core/i18n/i18n';
 import type { IconName } from '../../../shared/ui/icons';
 
 export interface FtfModule {
@@ -238,3 +239,248 @@ export const FTF_FAQ: Faq[] = [
     a: 'Bu sayfadaki "Demo Talep Et" butonuyla iletişim formunu açın; konu otomatik olarak "FTF Demo Talebi" seçilir.',
   },
 ];
+
+// ---------------------------------------------------------------------------------------------
+// İngilizce (karar 0013). Kimlikler (id, icon) Türkçeyle aynıdır; yalnızca metinler çevrilir.
+// ---------------------------------------------------------------------------------------------
+
+const FTF_TEXT_EN = {
+  byline: 'A Stark Kod product',
+  tagline: 'A decision support app for agricultural technology and finance',
+  valueProp:
+    "We bring what's happening in the field into the farmer's daily decisions and financial plan.",
+  intro:
+    'Farmers often decide what to plant, when to irrigate and how much fertiliser to use based on experience and guesswork. At Stark Kod we are building FTF to support these decisions with data from the field, in a single app.',
+};
+
+const FTF_PROBLEMS_EN: typeof FTF_PROBLEMS = [
+  {
+    icon: 'repeat',
+    label: 'Interlinked decisions',
+    title: 'Every decision affects another',
+    points: [
+      'Planting time changes fertiliser needs, and fertiliser use changes costs.',
+      'Irrigation timing directly affects yield.',
+      'These decisions are too interconnected to be considered one by one.',
+    ],
+  },
+  {
+    icon: 'cloudRain',
+    label: 'Uncertain outcomes',
+    title: 'A season plan can change overnight',
+    points: [
+      'A disease, an unexpected frost or a price drop can upset the plan.',
+      'Experience, what the neighbours say and guesswork get mixed into the same decision.',
+      'A decision is made, but what it is based on is often unclear.',
+    ],
+  },
+];
+
+const FTF_MODULES_EN: FtfModule[] = [
+  {
+    id: 'tarla-kaydi',
+    icon: 'clipboard',
+    title: 'Add a Field',
+    summary: 'Location, area, soil, irrigation, crop and past yield in a single record.',
+    problem: 'Field information is scattered; every decision starts again from guesswork.',
+    approach:
+      "The farmer records the field once: location, area, soil type, irrigation type, crop, planting date, seed, fertiliser and last year's yield.",
+    benefit:
+      'Every assessment in the app is based on this record; information is entered only once.',
+  },
+  {
+    id: 'tarim-asistani',
+    icon: 'bot',
+    title: 'AI farming assistant',
+    summary:
+      'Describe the problem you see in the field, add a photo and learn the possible causes.',
+    problem: 'The cause of a symptom on a plant cannot always be understood on the spot.',
+    approach:
+      'A photo can be added to a question such as "My wheat is starting to turn yellow, what could be the cause?". The assistant explains the possible causes and how to check them in the field.',
+    benefit:
+      'It offers a preliminary assessment to be verified in the field, not a definitive diagnosis.',
+  },
+  {
+    id: 'akilli-uyarilar',
+    icon: 'bell',
+    title: 'Smart alerts',
+    summary: 'Alerts that tell you what the weather means for your field.',
+    problem: 'Weather information on its own is of little use to a farmer.',
+    approach:
+      'It sends alerts about frost, extreme heat, rain, drought and wind risks, and about the timing of irrigation and spraying. Example: "Rain is expected; postponing irrigation may be worth considering."',
+    benefit: 'Risks are seen in advance and work is planned for the right time.',
+  },
+  {
+    id: 'kar-paneli',
+    icon: 'wallet',
+    title: 'Profit dashboard',
+    summary: 'Enter your costs item by item and see estimated production, revenue and net profit.',
+    problem: 'When costs are not recorded, it is hard to see where profit is being lost.',
+    approach:
+      'It treats the field like a small business: from costs such as fertiliser, diesel, seed and labour it calculates estimated production, revenue and net profit.',
+    benefit:
+      'It becomes clear where savings can be made. For example, on 100 decares of wheat, fertiliser and diesel can make up more than half of all costs.',
+  },
+  {
+    id: 'ne-ekmeliyim',
+    icon: 'scale',
+    title: '"What should I plant?"',
+    summary: 'Compare the estimated results of different crops on the same land side by side.',
+    problem: 'Which crop will do better is often chosen out of habit.',
+    approach:
+      'For example, estimated revenue, cost, yield and profit are calculated for wheat, barley and fodder crops on 100 decares, and the assumptions behind the calculation are shown.',
+    benefit: 'It offers a comparison, not a recommendation; the farmer makes the final decision.',
+  },
+  {
+    id: 'uydu-takibi',
+    icon: 'satellite',
+    title: 'Satellite field monitoring',
+    summary: 'Track how your field changes over time, zone by zone, with satellite imagery.',
+    problem: 'In a large field it is hard to spot differing areas by eye.',
+    approach:
+      'The field is divided into zones: green is normal, yellow needs attention, red should be inspected. Example notification: "Growth differs in the north-east of the 85-decare field."',
+    benefit: 'The farmer knows which area to check in the field.',
+  },
+];
+
+const FTF_FLOW_EN: FlowStep[] = [
+  {
+    id: 'tani',
+    icon: 'clipboard',
+    label: 'Know the field',
+    title: 'A record is created',
+    text: 'A record of the field is created with its location and production details. Information is entered only once.',
+  },
+  {
+    id: 'izle',
+    icon: 'satellite',
+    label: 'Monitor',
+    title: 'The field is tracked',
+    text: 'The field is monitored with the AI assistant, smart alerts and satellite tracking.',
+  },
+  {
+    id: 'gor',
+    icon: 'scale',
+    label: 'See the options',
+    title: 'Options are compared',
+    text: 'Options are assessed with profit calculations and planting scenarios; the farmer makes the final decision.',
+  },
+];
+
+const FTF_DAY_EN: typeof FTF_DAY = [
+  {
+    icon: 'sun',
+    time: 'Morning',
+    text: 'Sees a weather alert. With rain expected, considers postponing irrigation.',
+  },
+  {
+    icon: 'bot',
+    time: 'Midday',
+    text: 'Asks the assistant about a photo of a plant symptom; checks the area that looks different in satellite monitoring.',
+  },
+  {
+    icon: 'moon',
+    time: 'Evening',
+    text: 'Reviews costs in the profit dashboard and compares scenarios for the next planting.',
+  },
+];
+
+const FTF_PRINCIPLES_EN = [
+  'The assistant offers possible causes instead of a definitive diagnosis.',
+  'Photo analysis is a preliminary assessment that must be verified in the field.',
+  'Planting scenarios are shown as comparisons, not recommendations.',
+  'We state clearly that assessments are based on probabilities and assumptions.',
+];
+
+const FTF_AUDIENCES_EN: Audience[] = [
+  {
+    icon: 'sprout',
+    title: 'Farmers',
+    text: 'Farmers already in production who want to base their decisions on data from their fields rather than guesswork.',
+  },
+  {
+    icon: 'graduation',
+    title: 'Aspiring farmers',
+    text: 'People thinking of starting out in farming. Guidance comes first for this group, who feel the lack of experience most.',
+  },
+];
+
+const FTF_GALLERY_EN = [
+  {
+    id: 'kar',
+    title: 'Profit dashboard',
+    caption: 'Example cost breakdown for 100 decares of wheat.',
+  },
+  { id: 'uyari', title: 'Smart alerts', caption: 'Weather risks and work timing.' },
+  { id: 'uydu', title: 'Satellite monitoring', caption: 'A field divided into zones.' },
+] as const;
+
+const FTF_FAQ_EN: Faq[] = [
+  {
+    q: 'Is FTF a company?',
+    a: 'No. Farm Technology And Finance is a software product developed by Stark Kod, our software company at Teknopark Istanbul.',
+  },
+  {
+    q: 'Who can use FTF?',
+    a: 'It is designed for farmers in production and for people thinking of starting out in farming.',
+  },
+  {
+    q: 'Does FTF make decisions for me?',
+    a: 'No. FTF shows possible causes, options and the assumptions behind them; the farmer always makes the final decision.',
+  },
+  {
+    q: 'Is photo analysis a definitive diagnosis?',
+    a: 'No. Photo analysis is a preliminary assessment; the result must always be verified in the field.',
+  },
+  {
+    q: 'Who is my data shared with?',
+    a: 'Your field and production data is used only to provide you with assessments; it is not shared with anyone without your explicit consent.',
+  },
+  {
+    q: 'Can I use FTF now?',
+    a: 'Yes. The FTF web app is live and can be opened with the "Open the App" link. Note that the app\'s interface is in Turkish. A mobile app is in development, and NDVI, water stress and plant growth measurements are being added to satellite monitoring.',
+  },
+  {
+    q: 'How do I request a demo?',
+    a: 'Use the "Request a Demo" button on this page to open the contact form; the topic "FTF Demo Request" is selected automatically.',
+  },
+];
+
+/** Bileşenlerin kullandığı iki dilli FTF içeriği. */
+export const FTF_CONTENT = {
+  tr: {
+    text: {
+      byline: FTF.byline,
+      tagline: FTF.tagline,
+      valueProp: FTF.valueProp,
+      intro: FTF.intro,
+    },
+    problems: FTF_PROBLEMS,
+    modules: FTF_MODULES,
+    flow: FTF_FLOW,
+    day: FTF_DAY,
+    principles: FTF_PRINCIPLES,
+    audiences: FTF_AUDIENCES,
+    gallery: FTF_GALLERY as readonly {
+      id: 'kar' | 'uyari' | 'uydu';
+      title: string;
+      caption: string;
+    }[],
+    faq: FTF_FAQ,
+  },
+  en: {
+    text: FTF_TEXT_EN,
+    problems: FTF_PROBLEMS_EN,
+    modules: FTF_MODULES_EN,
+    flow: FTF_FLOW_EN,
+    day: FTF_DAY_EN,
+    principles: FTF_PRINCIPLES_EN,
+    audiences: FTF_AUDIENCES_EN,
+    gallery: FTF_GALLERY_EN as readonly {
+      id: 'kar' | 'uyari' | 'uydu';
+      title: string;
+      caption: string;
+    }[],
+    faq: FTF_FAQ_EN,
+  },
+} satisfies Localized<unknown>;
