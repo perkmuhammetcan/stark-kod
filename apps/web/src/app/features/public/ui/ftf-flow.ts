@@ -33,8 +33,8 @@ import { FTF_CONTENT } from '../content/ftf';
       <div
         class="mx-auto flex w-full max-w-(--container-page) flex-col gap-10 px-5 py-20 sm:px-8 lg:min-h-dvh lg:justify-center lg:px-10 lg:py-24"
       >
-        <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-          <div class="flex max-w-2xl flex-col gap-4">
+        <div class="flex flex-col items-center gap-8 text-center">
+          <div class="flex max-w-2xl flex-col items-center gap-4">
             <p class="text-sm font-semibold tracking-[0.12em] text-highlight uppercase">
               {{ t('FTF nasıl çalışır?', 'How does FTF work?') }}
             </p>
@@ -52,7 +52,7 @@ import { FTF_CONTENT } from '../content/ftf';
           </div>
           <!-- İlerleme: yalnızca sabitlenmiş (pin) modda anlamlı; dekoratif -->
           <div aria-hidden="true" class="hidden w-72 flex-col gap-2 lg:flex">
-            <div class="flex justify-between text-xs font-semibold text-muted-foreground">
+            <div class="flex justify-between gap-4 text-xs font-semibold text-muted-foreground">
               @for (step of steps; track step.id) {
                 <span>{{ step.label }}</span>
               }
@@ -125,7 +125,10 @@ export class FtfFlow {
 
         mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
           pinEl.classList.add('is-pinned');
-          const distance = () => Math.max(0, trackEl.scrollWidth - pinEl.clientWidth + 80);
+          // Şerit, sağ kenarı içerik alanının sağ kenarına (sol boşlukla simetrik) gelene kadar kayar;
+          // böylece son kart tamamen görünür. offsetLeft transform'dan etkilenmez.
+          const distance = () =>
+            Math.max(0, trackEl.scrollWidth - (pinEl.clientWidth - 2 * trackEl.offsetLeft));
 
           const tl = gsap.timeline({
             defaults: { ease: 'none' },
