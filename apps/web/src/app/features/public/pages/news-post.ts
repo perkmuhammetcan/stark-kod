@@ -21,18 +21,19 @@ import { PageHeader } from '../ui/page-header';
   host: { class: 'block', '[attr.data-brand]': 'post().brand ?? null' },
   template: `
     <sk-page-header
+      align="center"
       [title]="post().title"
       [lead]="post().summary"
       [crumbs]="[{ label: t('Haberler', 'News'), path: '/haberler' }, { label: post().title }]"
     >
-      <div class="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
+      <div class="flex flex-wrap items-center justify-center gap-3 text-sm text-muted-foreground">
         <span skBadge [variant]="post().brand ? 'brand' : 'neutral'">{{ post().tag }}</span>
         <time [attr.datetime]="post().date">{{ date(post().date, post().lang) }}</time>
       </div>
     </sk-page-header>
 
     <div skContainer class="py-16 sm:py-20">
-      <article class="flex max-w-[68ch] flex-col gap-5">
+      <article class="mx-auto flex max-w-[68ch] flex-col items-center gap-5 text-center">
         @for (block of post().body; track $index) {
           @if (block.kind === 'h2') {
             <h2 class="mt-5 text-display-sm first:mt-0">{{ block.text }}</h2>
@@ -43,7 +44,7 @@ import { PageHeader } from '../ui/page-header';
 
         @if (post().links?.length) {
           <ul
-            class="mt-5 flex flex-wrap gap-3"
+            class="mt-5 flex flex-wrap justify-center gap-3"
             [attr.aria-label]="t('İlgili bağlantılar', 'Related links')"
           >
             @for (link of post().links; track link.href) {
@@ -75,7 +76,7 @@ import { PageHeader } from '../ui/page-header';
 
         <a
           [routerLink]="'/haberler' | loc"
-          class="mt-10 inline-flex min-h-11 items-center self-start text-sm font-medium text-primary underline-offset-4 hover:underline"
+          class="mt-10 inline-flex min-h-11 items-center text-sm font-medium text-primary underline-offset-4 hover:underline"
           >← {{ t('Tüm haberler', 'All news') }}</a
         >
       </article>
