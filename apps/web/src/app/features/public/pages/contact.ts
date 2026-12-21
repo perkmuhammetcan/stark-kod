@@ -88,6 +88,7 @@ const isTopic = (v: string | undefined): v is ContactTopic =>
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <sk-page-header
+      align="center"
       [eyebrow]="t('İletişim', 'Contact')"
       [title]="t('Bize ulaşın', 'Get in touch')"
       [lead]="
