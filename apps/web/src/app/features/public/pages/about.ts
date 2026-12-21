@@ -33,6 +33,7 @@ import { PageHeader } from '../ui/page-header';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <sk-page-header
+      align="center"
       [eyebrow]="t('Hakkımızda', 'About Us')"
       [title]="pageTitle"
       [lead]="about.lead"
@@ -93,6 +94,7 @@ import { PageHeader } from '../ui/page-header';
           <div skContainer class="flex flex-col gap-12">
             <sk-section-heading
               skReveal
+              align="center"
               [eyebrow]="t('Değerlerimiz', 'Our values')"
               [title]="t('Nasıl çalışıyoruz?', 'How we work')"
             />
@@ -157,7 +159,7 @@ import { PageHeader } from '../ui/page-header';
         <!-- Teknopark -->
         <section aria-labelledby="konum" class="py-20 sm:py-28">
           <div skContainer class="flex flex-col gap-10">
-            <div skReveal class="flex max-w-3xl flex-col gap-4">
+            <div skReveal class="mx-auto flex max-w-3xl flex-col items-center gap-4 text-center">
               <h2 class="text-display-lg">{{ teknopark.title }}</h2>
               <p class="text-lg/relaxed text-muted-foreground">{{ teknopark.text }}</p>
             </div>

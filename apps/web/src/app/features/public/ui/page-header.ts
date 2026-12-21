@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { LangService, LocalizePipe } from '../../../core/i18n/i18n';
@@ -20,10 +20,18 @@ export interface Crumb {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block border-b border-border bg-surface' },
   template: `
-    <div skContainer class="flex flex-col gap-5 py-14 sm:py-20">
+    <div
+      skContainer
+      class="flex flex-col gap-5 py-14 sm:py-20"
+      [class.items-center]="centered()"
+      [class.text-center]="centered()"
+    >
       @if (crumbs().length) {
         <nav [attr.aria-label]="i18n.t('İçerik yolu', 'Breadcrumb')">
-          <ol class="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+          <ol
+            class="flex flex-wrap items-center gap-2 text-sm text-muted-foreground"
+            [class.justify-center]="centered()"
+          >
             <li>
               <a [routerLink]="'/' | loc" class="hover:text-foreground hover:underline">{{
                 i18n.t('Ana Sayfa', 'Home')
@@ -67,4 +75,6 @@ export class PageHeader {
   readonly lead = input<string>();
   readonly eyebrow = input<string>();
   readonly crumbs = input<Crumb[]>([]);
+  readonly align = input<'start' | 'center'>('start');
+  protected readonly centered = computed(() => this.align() === 'center');
 }
